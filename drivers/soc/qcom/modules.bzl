@@ -2063,6 +2063,22 @@ def register_modules(registry):
     )
 
     registry.register(
+        name = "drivers/soc/qcom/tmecom/tmecom-intf",
+        out = "tmecom-intf.ko",
+        config = "CONFIG_MSM_TMECOM_QMP",
+        srcs = [
+            # do not sort
+            "drivers/soc/qcom/tmecom/tmecom.c",
+            "drivers/soc/qcom/tmecom/tmecom.h",
+            "drivers/soc/qcom/tmecom/tmelog.c",
+        ],
+        deps = [
+            # do not sort
+            "drivers/mailbox/msm_qmp",
+        ],
+    )
+
+    registry.register(
         name = "drivers/soc/qcom/touchpanel_event_notify",
         out = "touchpanel_event_notify.ko",
         config = "CONFIG_NT_TOUCH_NOTIFIER",

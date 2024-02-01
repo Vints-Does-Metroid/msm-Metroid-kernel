@@ -10,6 +10,7 @@ obj-y += memshare/
 obj-y += mpam/
 obj-y += qpace/
 obj-y += sps/
+obj-$(CONFIG_MSM_TMECOM_QMP) += tmecom/
 
 obj-$(CONFIG_MEM_PROT) += mem-prot.o
 
