@@ -42,6 +42,15 @@ config SM_GCC_SUN
 	  Support for the global clock controller on Qualcomm Technologies, Inc
 	  Sun devices.
 
+config SM_GCC_TUNA
+	tristate "Tuna Global Clock Controller"
+	depends on COMMON_CLK_QCOM
+	help
+	  Support for the global clock controller on Qualcomm Technologies, Inc
+	  Tuna devices.
+	  Say Y if you want to use peripheral devices such as UART, SPI, I2C,
+	  USB, SD/UFS, PCIe etc.
+
 config SM_GCC_PINEAPPLE
         tristate "Pineapple Global Clock Controller"
         help

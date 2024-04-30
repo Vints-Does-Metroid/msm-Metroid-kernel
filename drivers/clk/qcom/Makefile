@@ -160,6 +160,7 @@ obj-$(CONFIG_SM_GCC_KHAJE) += gcc-khaje.o
 obj-$(CONFIG_SM_GCC_MALABAR) += gcc-malabar.o
 
 obj-$(CONFIG_SM_GCC_SUN) += gcc-sun.o
+obj-$(CONFIG_SM_GCC_TUNA) += gcc-tuna.o
 
 obj-$(CONFIG_SM_GPUCC_4450) += gpucc-sm4450.o
 
