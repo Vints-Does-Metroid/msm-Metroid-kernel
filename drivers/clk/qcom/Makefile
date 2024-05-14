@@ -141,6 +141,7 @@ obj-$(CONFIG_SM_DISPCC_TUNA) += dispcc-tuna.o
 obj-$(CONFIG_SM_EVACC_CANOE) += evacc-canoe.o
 
 obj-$(CONFIG_SM_EVACC_SUN) += evacc-sun.o
+obj-$(CONFIG_SM_EVACC_TUNA) += evacc-tuna.o
 
 obj-$(CONFIG_SM_GCC_4450) += gcc-sm4450.o
 
@@ -207,6 +208,7 @@ obj-$(CONFIG_SM_VIDEOCC_CHORA) += videocc-chora.o
 obj-$(CONFIG_SM_VIDEOCC_DIWALI) += videocc-diwali.o
 
 obj-$(CONFIG_SM_VIDEOCC_SUN) += videocc-sun.o
+obj-$(CONFIG_SM_VIDEOCC_TUNA) += videocc-tuna.o
 
 obj-$(CONFIG_SPMI_PMIC_CLKDIV) += clk-spmi-pmic-div.o
 
