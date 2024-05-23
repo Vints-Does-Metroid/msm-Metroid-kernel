@@ -158,6 +158,15 @@ config SM_TCSRCC_SUN
 	  Say Y if you want to support miscellaneous top-level clocks
 	  such as for the PHY references.
 
+config SM_TCSRCC_TUNA
+	tristate "Tuna Top-Level CSR Clock Controller"
+	depends on SM_GCC_TUNA
+	help
+	  Support for the TCSR clock controller on Qualcomm Technologies, Inc
+	  Tuna devices.
+	  Say Y if you want to support miscellaneous top-level clocks
+	  such as for the PHY references.
+
 config SM_DEBUGCC_SUN
 	tristate "Sun Debug Clock Controller"
 	depends on COMMON_CLK_QCOM
