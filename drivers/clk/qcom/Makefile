@@ -84,6 +84,7 @@ obj-$(CONFIG_SDW_GPUCC_VIENNA) += gpucc-vienna.o
 obj-$(CONFIG_SM_CAMBISTMCLKCC_CANOE) += cambistmclkcc-canoe.o
 
 obj-$(CONFIG_SM_CAMBISTMCLKCC_SUN) += cambistmclkcc-sun.o
+obj-$(CONFIG_SM_CAMBISTMCLKCC_TUNA) += cambistmclkcc-tuna.o
 
 obj-$(CONFIG_SM_CAMCC_4450) += camcc-sm4450.o
 
@@ -98,6 +99,7 @@ obj-$(CONFIG_SM_CAMCC_CHORA) += camcc-chora.o
 obj-$(CONFIG_SM_CAMCC_DIWALI) += camcc-diwali.o
 
 obj-$(CONFIG_SM_CAMCC_SUN) += camcc-sun.o
+obj-$(CONFIG_SM_CAMCC_TUNA) += camcc-tuna.o
 
 obj-$(CONFIG_SM_DEBUGCC_4450) += debugcc-sm4450.o
 
