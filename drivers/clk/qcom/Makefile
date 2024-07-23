@@ -136,6 +136,7 @@ obj-$(CONFIG_SM_DISPCC_KHAJE) += dispcc-khaje.o
 obj-$(CONFIG_SM_DISPCC_MALABAR) += dispcc-malabar.o
 
 obj-$(CONFIG_SM_DISPCC_SUN) += dispcc-sun.o
+obj-$(CONFIG_SM_DISPCC_TUNA) += dispcc-tuna.o
 
 obj-$(CONFIG_SM_EVACC_CANOE) += evacc-canoe.o
 
