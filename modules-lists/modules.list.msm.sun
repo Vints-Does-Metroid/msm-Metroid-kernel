@@ -5,6 +5,7 @@ gic_intr_routing.ko
 iommu-logger.ko
 phy-qcom-ufs.ko
 phy-qcom-ufs-qmp-v4-sun.ko
+phy-qcom-ufs-qmp-v4-niobe.ko
 phy-qcom-ufs-qrbtc-sdm845.ko
 llcc-qcom.ko
 cpu_phys_log_map.ko
