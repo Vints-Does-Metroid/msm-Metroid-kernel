@@ -202,5 +202,12 @@
 &qupv3_se8_spi {
 	focaltech_tp@0 {
 		panel = <&dsi_rm69260_amoled_120hz_vid_boe>;
+		
+	};
+};
+
+&soc {
+	goodix_fp {
+		panel = <&dsi_rm69260_amoled_120hz_vid_boe>;
 	};
 };

@@ -137,12 +137,10 @@
 	};
 
 	hardware_id_adc_pin {
-		/* HWID ID_0: Build ID */
 		hardware_id_0_default: hardware_id_0_default {
 			pins = "gpio4";
 			bias-high-impedance;
 		};
-		/* HWID ID_1: Project ID */
 		hardware_id_1_default: hardware_id_1_default {
 			pins = "gpio3";
 			bias-high-impedance;
@@ -185,7 +183,7 @@
 			label = "ai_button";
 			gpios = <&tlmm 78 GPIO_ACTIVE_LOW>;
 			linux,input-type = <1>;
-			linux,code = <250>; /* KEY_AI */
+			linux,code = <250>;
 			gpio-key,wakeup;
 			debounce-interval = <15>;
 			linux,can-disable;
@@ -659,7 +657,6 @@
 	io-channel-names = "thermal";
 };
 
-/* !!disable the following PMICs and TZs due to not supported by hardware */
 &pmd802x {
 	status = "disabled";
 };
@@ -683,7 +680,6 @@
 &pm8010n_tz {
 	status = "disabled";
 };
-/* !!disable the PMICs and TZs due to not supported by hardware end */
 &battery_charger {
 	qcom,ship-mode-immediate;
 };

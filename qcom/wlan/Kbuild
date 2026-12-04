@@ -145,8 +145,7 @@ dtbo-y += tuna-atp-kiwi.dtbo
 endif
 
 ifeq ($(CONFIG_ARCH_KERA),y)
-# shangfei add wlan device tree for Froggerpro SQ772-337 20250818
-ifeq ($(CONFIG_NOTHING_IS_FROGGERPRO), y)
+ifeq ($(CONFIG_NOTHING_IS_FROGGERPRO),y)
 dtbo-y += kera-qrd-qca6750_froggerpro.dtbo
 else
 dtbo-y += kera-atp-qca6750.dtbo

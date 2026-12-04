@@ -29,8 +29,6 @@
 
 &swr0 {
 	wsa884x_0220: wsa884x@02170220 {
-		//qcom,spkr-sd-n-node = <&wsa_spkr_en13>;
-		//sound-name-prefix = "SpkrLeft";
 		status = "disabled";
 	};
 
@@ -71,10 +69,6 @@
 
 &wcd939x_codec {
 	status = "okay";
-	/* 0 for digital crosstalk disabled,
-	 * 1 for digital crosstalk with local sensed a-xtalk enabled, and
-	 * 2 for digital crosstalk with remote sensed a-xtalk enabled.
-	 */
 	qcom,usbcss-hs-xtalk-config = <0>;
 	qcom,usbcss-hs-rdson = <600>;
 	qcom,usbcss-hs-r2 = <7550>;
@@ -128,14 +122,14 @@
 	tfa98xx@34 {
 		compatible = "tfa,tfa98xx";
 		reg = <0x34>;
-		reset-gpio = <&tlmm 2 0>;	//AUDIO_REC_PA_RST
-		rcvspk-gpio = <&tlmm 116 0>;	//Spk work Pull up Rcv work Pull down
+		reset-gpio = <&tlmm 2 0>;
+		rcvspk-gpio = <&tlmm 116 0>;
 		reset-polarity=<0>;
 	};
 	tfa98xx@35 {
 		compatible = "tfa,tfa98xx";
 		reg = <0x35>;
-		reset-gpio = <&tlmm 69 0>;	//AUDIO_SPK_PA_RST
+		reset-gpio = <&tlmm 69 0>;
 		reset-polarity=<0>;
 	};
 };
@@ -178,7 +172,6 @@
 		"RX_TX DEC1_INP", "TX DEC1 MUX",
 		"RX_TX DEC2_INP", "TX DEC2 MUX",
 		"RX_TX DEC3_INP", "TX DEC3 MUX",
-		//"SpkrRight IN", "WSA_SPK2 OUT",
 		"TX SWR_INPUT", "WCD_TX_OUTPUT",
 		"VA SWR_INPUT", "VA_SWR_CLK",
 		"VA SWR_INPUT", "WCD_TX_OUTPUT",

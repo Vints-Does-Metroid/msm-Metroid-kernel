@@ -79,14 +79,6 @@
 
 	ddr-regions { };
 
-	/*
-	mem-offline {
-		compatible = "qcom,mem-offline";
-		offline-sizes = <0x2 0xc0000000 0x1 0x0>;
-		granule = <512>;
-		qcom,qmp = <&aoss_qmp>;
-	};
-	*/
 
 	firmware: firmware {
 		qcom_scm: qcom_scm {};
@@ -2082,9 +2074,6 @@
 			reg = <0xb0c 0x4>;
 		};
 
-		/* NOTH restart info region: offset = 0xe00, size = 0x80 */
-		/* NOTE: Please also check the region defined in
-		 * boot/QcomPkg/SocPkg/Bonito/Include/Soc_cust.h */
 		restart_info@e00 {
 			compatible = "nothing,msm-imem-restart_info";
 			reg = <0xe00 0x70>;
@@ -2829,7 +2818,6 @@
 			#address-cells = <2>;
 			#size-cells = <0>;
 			qcom,can-sleep;
-			/* disable for not supported by hardware */
 			status = "disabled";
 		};
 
@@ -2839,7 +2827,6 @@
 			#address-cells = <2>;
 			#size-cells = <0>;
 			qcom,can-sleep;
-			/* disable for not supported by hardware */
 			status = "disabled";
 		};
 

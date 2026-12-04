@@ -36,20 +36,19 @@
 		pinctrl-0 = <&bt_en>;
 		pinctrl-1 = <&cnss_bt_sw_ctrl>;
 
-		qcom,wl-reset-gpio   = <&tlmm 35 0>; /* WCN_WLAN_EN */
-		qcom,bt-sw-ctrl-gpio = <&tlmm 81 0>; /* WCN_SW_CTRL */
-		qcom,bt-reset-gpio   = <&pm8550vs_g_gpios 4 0>; /* WCN_BT_EN */
+		qcom,wl-reset-gpio   = <&tlmm 35 0>;
+		qcom,bt-sw-ctrl-gpio = <&tlmm 81 0>;
+		qcom,bt-reset-gpio   = <&pm8550vs_g_gpios 4 0>;
 
-		qcom,bt-vdd-io-supply = <&L11B>;  /* IO */
+		qcom,bt-vdd-io-supply = <&L11B>;
 		qcom,bt-vdd-aon-supply = <&S3B>;
-		qcom,bt-vdd-dig-supply = <&S3B>; /* BT_CX_MX */
+		qcom,bt-vdd-dig-supply = <&S3B>;
 		qcom,bt-vdd-rfacmn-supply = <&S3B>;
 		qcom,bt-vdd-rfa-0p8-supply = <&S3B>;
-		qcom,bt-vdd-rfa1-supply = <&S1B>; /*RFA 1p7*/
-		qcom,bt-vdd-rfa2-supply = <&S2B>; /*RFA 1p2*/
-		qcom,bt-vdd-ipa-2p2-supply = <&S4B>; /*IPA 2p2*/
+		qcom,bt-vdd-rfa1-supply = <&S1B>;
+		qcom,bt-vdd-rfa2-supply = <&S2B>;
+		qcom,bt-vdd-ipa-2p2-supply = <&S4B>;
 
-		/* max voltage are set to regulator max voltage supported */
 		qcom,bt-vdd-io-config = <1620000 1800000 0 1>;
 		qcom,bt-vdd-aon-config = <920000 2736000 0 1>;
 		qcom,bt-vdd-dig-config = <920000 2736000 0 1>;
@@ -68,7 +67,6 @@
 		reg = <1>;
 		#address-cells = <1>;
 		#size-cells = <1>;
-		//slimbus child nodes
 		slimbus: btfmslim-driver {
 			compatible = "slim217,221";
 			reg = <1 0>;
@@ -79,12 +77,10 @@
 	};
 };
 
-//uart instance
 &qupv3_se5_4uart {
 	status = "ok";
 };
 
-// FM changes
 &qupv3_se4_i2c {
 	status = "ok";
 	nq@64 {

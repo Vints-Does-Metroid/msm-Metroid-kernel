@@ -98,6 +98,9 @@
 			qcom,supply-enable-load = <200000>;
 			qcom,supply-disable-load = <80>;
 			qcom,supply-post-on-sleep = <0>;
+			qcom,supply-pre-on-sleep = <0>;
+			qcom,supply-pre-off-sleep = <8>;
+			qcom,supply-post-off-sleep = <4>;
 		};
 		qcom,panel-supply-entry@1 {
 			reg = <1>;
@@ -106,19 +109,22 @@
 			qcom,supply-max-voltage = <1800000>;
 			qcom,supply-enable-load = <200000>;
 			qcom,supply-disable-load = <0>;
-			qcom,supply-post-on-sleep = <2>;
+			qcom,supply-post-on-sleep = <0>;
+			qcom,supply-pre-on-sleep = <2>;
+			qcom,supply-pre-off-sleep = <5>;
+			qcom,supply-post-off-sleep = <2>;
 		};
 		qcom,panel-supply-entry@2 {
 			reg = <2>;
 			qcom,supply-name = "vci";
 			qcom,supply-min-voltage = <3000000>;
-			qcom,supply-max-voltage = <3544000>;
+			qcom,supply-max-voltage = <3000000>;
 			qcom,supply-enable-load = <10000>;
 			qcom,supply-disable-load = <0>;
 			qcom,supply-post-on-sleep = <0>;
-			qcom,supply-pre-on-sleep = <10>;
+			qcom,supply-pre-on-sleep = <4>;
 			qcom,supply-pre-off-sleep = <2>;
-			qcom,supply-post-off-sleep = <2>;
+			qcom,supply-post-off-sleep = <0>;
 		};
 	};
 
@@ -186,16 +192,17 @@
 /* PHY TIMINGS REVISION YL with reduced margins */
 &dsi_rm69260_amoled_120hz_vid_boe {
 	qcom,dsi-select-clocks = "pll_byte_clk0", "pll_dsi_clk0";
-	qcom,dsi-supported-dfps-list = <144 120 90 60 30>;
+	qcom,dsi-supported-dfps-list = <120 144 90 60 30>;
 	qcom,mdss-dsi-pan-enable-dynamic-fps;
 	qcom,mdss-dsi-pan-fps-update = "dfps_immediate_porch_mode_both_hv_porch";
-	qcom,dsi-dfps-hfp-list = <100 204 204 204 2124>;
+	qcom,dsi-dfps-hfp-list = <204 100 204 204 2124>;
 	qcom,dsi-dfps-hbp-list = <12 12 12 12 12>;
 	qcom,dsi-dfps-hpw-list = <4 4 4 4 4>;
 	qcom,dsi-dfps-vbp-list = <62 62 62 62 62>;
-	qcom,dsi-dfps-vfp-list = <76 88 1072 3040 88>;
+	qcom,dsi-dfps-vfp-list = <88 76 1072 3040 88>;
 	qcom,dsi-dfps-vpw-list = <2 2 2 2 2>;
 	qcom,mdss-dsi-panel-version = <25111>;
+	qcom,esd-check-enabled;
 	qcom,mdss-dsi-panel-status-check-mode = "reg_read";
 	qcom,mdss-dsi-panel-status-command = [06 01 00 01 00 00 01 0a];
 	qcom,mdss-dsi-panel-status-command-state = "dsi_lp_mode";

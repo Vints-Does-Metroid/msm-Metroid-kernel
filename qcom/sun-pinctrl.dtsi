@@ -382,11 +382,9 @@
 			};
 		};
 	};
-
 	tdm0_sd1 {
 		status = "disabled";
 	};
-
 	tdm1_clk {
 		tdm1_clk_sleep: tdm1_clk_sleep {
 			mux {

@@ -9,175 +9,163 @@
 &tlmm {
 	cci_i2c_sda0_active: cci_i2c_sda0_active {
 		mux {
-			/* CLK, DATA */
 			pins = "gpio70";
 			function = "cci_i2c_sda0";
 		};
 
 		config {
 			pins = "gpio70";
-			bias-pull-up; /* PULL UP*/
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-up;
+			drive-strength = <2>;
 			qcom,i2c_pull;
 		};
 	};
 
 	cci_i2c_sda0_suspend: cci_i2c_sda0_suspend {
 		mux {
-			/* CLK, DATA */
 			pins = "gpio70";
 			function = "cci_i2c_sda0";
 		};
 
 		config {
 			pins = "gpio70";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-down;
+			drive-strength = <2>;
 		};
 	};
 
 	cci_i2c_scl0_active: cci_i2c_scl0_active {
 		mux {
-			/* CLK, DATA */
 			pins = "gpio71";
 			function = "cci_i2c_scl0";
 		};
 
 		config {
 			pins = "gpio71";
-			bias-pull-up; /* PULL UP*/
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-up;
+			drive-strength = <2>;
 			qcom,i2c_pull;
 		};
 	};
 
 	cci_i2c_scl0_suspend: cci_i2c_scl0_suspend {
 		mux {
-			/* CLK, DATA */
 			pins = "gpio71";
 			function = "cci_i2c_scl0";
 		};
 
 		config {
 			pins = "gpio71";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-down;
+			drive-strength = <2>;
 		};
 	};
 
 	cci_i2c_sda1_active: cci_i2c_sda1_active {
 		mux {
-			/* CLK, DATA */
 			pins = "gpio72";
 			function = "cci_i2c_sda1";
 		};
 
 		config {
 			pins = "gpio72";
-			bias-pull-up; /* PULL UP*/
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-up;
+			drive-strength = <2>;
 			qcom,i2c_pull;
 		};
 	};
 
 	cci_i2c_sda1_suspend: cci_i2c_sda1_suspend {
 		mux {
-			/* CLK, DATA */
 			pins = "gpio72";
 			function = "cci_i2c_sda1";
 		};
 
 		config {
 			pins = "gpio72";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-down;
+			drive-strength = <2>;
 		};
 	};
 
 	cci_i2c_scl1_active: cci_i2c_scl1_active {
 		mux {
-			/* CLK, DATA */
 			pins = "gpio73";
 			function = "cci_i2c_scl1";
 		};
 
 		config {
 			pins = "gpio73";
-			bias-pull-up; /* PULL UP*/
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-up;
+			drive-strength = <2>;
 			qcom,i2c_pull;
 		};
 	};
 
 	cci_i2c_scl1_suspend: cci_i2c_scl1_suspend {
 		mux {
-			/* CLK, DATA */
 			pins = "gpio73";
 			function = "cci_i2c_scl1";
 		};
 
 		config {
 			pins = "gpio73";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-down;
+			drive-strength = <2>;
 		};
 	};
 
 	cci_i2c_sda2_active: cci_i2c_sda2_active {
 		mux {
-			/* CLK, DATA */
 			pins = "gpio74";
 			function = "cci_i2c_sda2";
 		};
 
 		config {
 			pins = "gpio74";
-			bias-pull-up; /* PULL UP*/
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-up;
+			drive-strength = <2>;
 			qcom,i2c_pull;
 		};
 	};
 
 	cci_i2c_sda2_suspend: cci_i2c_sda2_suspend {
 		mux {
-			/* CLK, DATA */
 			pins = "gpio74";
 			function = "cci_i2c_sda2";
 		};
 
 		config {
 			pins = "gpio74";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-down;
+			drive-strength = <2>;
 		};
 	};
 
 	cci_i2c_scl2_active: cci_i2c_scl2_active {
 		mux {
-			/* CLK, DATA */
 			pins = "gpio75";
 			function = "cci_i2c_scl2";
 		};
 
 		config {
 			pins = "gpio75";
-			bias-pull-up; /* PULL UP*/
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-up;
+			drive-strength = <2>;
 			qcom,i2c_pull;
 		};
 	};
 
 	cci_i2c_scl2_suspend: cci_i2c_scl2_suspend {
 		mux {
-			/* CLK, DATA */
 			pins = "gpio75";
 			function = "cci_i2c_scl2";
 		};
 
 		config {
 			pins = "gpio75";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-down;
+			drive-strength = <2>;
 		};
 	};
 
@@ -189,8 +177,8 @@
 
 		config {
 			pins = "gpio76";
-			bias-pull-up; /* PULL UP*/
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-up;
+			drive-strength = <2>;
 			qcom,i2c_pull;
 		};
 	};
@@ -203,8 +191,8 @@
 
 		config {
 			pins = "gpio76";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-down;
+			drive-strength = <2>;
 		};
 	};
 
@@ -216,8 +204,8 @@
 
 		config {
 			pins = "gpio77";
-			bias-pull-up; /* PULL UP*/
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-up;
+			drive-strength = <2>;
 			qcom,i2c_pull;
 		};
 	};
@@ -230,13 +218,12 @@
 
 		config {
 			pins = "gpio77";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-down;
+			drive-strength = <2>;
 		};
 	};
 
 	cam_sensor_mclk0_active: cam_sensor_mclk0_active {
-		/* MCLK0 */
 		mux {
 			pins = "gpio65";
 			function = "cam_mclk";
@@ -244,13 +231,12 @@
 
 		config {
 			pins = "gpio65";
-			bias-disable; /* No PULL */
-			drive-strength = <2>; /* 2 MA */
+			bias-disable;
+			drive-strength = <2>;
 		};
 	};
 
 	cam_sensor_mclk0_suspend: cam_sensor_mclk0_suspend {
-		/* MCLK0 */
 		mux {
 			pins = "gpio65";
 			function = "cam_mclk";
@@ -258,13 +244,12 @@
 
 		config {
 			pins = "gpio65";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-down;
+			drive-strength = <2>;
 		};
 	};
 
 	cam_sensor_mclk1_active: cam_sensor_mclk1_active {
-		/* MCLK1 */
 		mux {
 			pins = "gpio66";
 			function = "cam_mclk";
@@ -272,13 +257,12 @@
 
 		config {
 			pins = "gpio66";
-			bias-disable; /* No PULL */
-			drive-strength = <2>; /* 2 MA */
+			bias-disable;
+			drive-strength = <2>;
 		};
 	};
 
 	cam_sensor_mclk1_suspend: cam_sensor_mclk1_suspend {
-		/* MCLK1 */
 		mux {
 			pins = "gpio66";
 			function = "cam_mclk";
@@ -286,13 +270,12 @@
 
 		config {
 			pins = "gpio66";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-down;
+			drive-strength = <2>;
 		};
 	};
 
 	cam_sensor_mclk2_active: cam_sensor_mclk2_active {
-		/* MCLK2 */
 		mux {
 			pins = "gpio67";
 			function = "cam_mclk";
@@ -300,13 +283,12 @@
 
 		config {
 			pins = "gpio67";
-			bias-disable; /* No PULL */
-			drive-strength = <4>; /* 4 MA */
+			bias-disable;
+			drive-strength = <4>;
 		};
 	};
 
 	cam_sensor_mclk2_suspend: cam_sensor_mclk2_suspend {
-		/* MCLK2 */
 		mux {
 			pins = "gpio67";
 			function = "cam_mclk";
@@ -314,13 +296,12 @@
 
 		config {
 			pins = "gpio67";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <4>; /* 4 MA */
+			bias-pull-down;
+			drive-strength = <4>;
 		};
 	};
 
 	cam_sensor_mclk3_active: cam_sensor_mclk3_active {
-		/* MCLK3 */
 		mux {
 			pins = "gpio68";
 			function = "cam_mclk";
@@ -328,13 +309,12 @@
 
 		config {
 			pins = "gpio68";
-			bias-disable; /* No PULL */
-			drive-strength = <2>; /* 2 MA */
+			bias-disable;
+			drive-strength = <2>;
 		};
 	};
 
 	cam_sensor_mclk3_suspend: cam_sensor_mclk3_suspend {
-		/* MCLK3 */
 		mux {
 			pins = "gpio68";
 			function = "cam_mclk";
@@ -342,8 +322,8 @@
 
 		config {
 			pins = "gpio68";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-down;
+			drive-strength = <2>;
 		};
 	};
 
@@ -355,8 +335,8 @@
 
 		config {
 			pins = "gpio123";
-			bias-disable; /* No PULL */
-			drive-strength = <2>; /* 2 MA */
+			bias-disable;
+			drive-strength = <2>;
 		};
 	};
 
@@ -368,8 +348,8 @@
 
 		config {
 			pins = "gpio123";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-down;
+			drive-strength = <2>;
 			output-low;
 		};
 	};
@@ -382,8 +362,8 @@
 
 		config {
 			pins = "gpio124";
-			bias-disable; /* No PULL */
-			drive-strength = <2>; /* 2 MA */
+			bias-disable;
+			drive-strength = <2>;
 		};
 	};
 
@@ -395,8 +375,8 @@
 
 		config {
 			pins = "gpio124";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-down;
+			drive-strength = <2>;
 			output-low;
 		};
 	};
@@ -409,8 +389,8 @@
 
 		config {
 			pins = "gpio125";
-			bias-disable; /* No PULL */
-			drive-strength = <2>; /* 2 MA */
+			bias-disable;
+			drive-strength = <2>;
 		};
 	};
 
@@ -422,8 +402,8 @@
 
 		config {
 			pins = "gpio125";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-down;
+			drive-strength = <2>;
 			output-low;
 		};
 	};
@@ -436,8 +416,8 @@
 
 		config {
 			pins = "gpio126";
-			bias-disable; /* No PULL */
-			drive-strength = <2>; /* 2 MA */
+			bias-disable;
+			drive-strength = <2>;
 		};
 	};
 
@@ -449,8 +429,8 @@
 
 		config {
 			pins = "gpio126";
-			bias-pull-down; /* PULL DOWN */
-			drive-strength = <2>; /* 2 MA */
+			bias-pull-down;
+			drive-strength = <2>;
 			output-low;
 		};
 	};
@@ -888,14 +868,9 @@
 					<&msm_cam_smmu_ife 0xf 0xfff00000 0x0 0x100000>;
 			};
 			ife_iova_mem_map: iova-mem-map {
-				/* IO region is approximately 64 GB */
 				iova-mem-region-io {
 					iova-region-name = "io";
-					/* start address: 0x100000 */
-					/* leaving 1 MB pad at start  */
 					iova-region-start = <0x0 0x100000>;
-					/* Length: 0xfffe00000 */
-					/* leaving 1 MB pad at end */
 					iova-region-len = <0xf 0xffe00000>;
 					iova-region-id = <0x3>;
 					status = "ok";
@@ -914,14 +889,9 @@
 					<&msm_cam_smmu_jpeg 0x0 0xfff00000 0xf 0x00100000>;
 			};
 			jpeg_iova_mem_map: iova-mem-map {
-				/* IO region is approximately 4.0 GB */
 				iova-mem-region-io {
 					iova-region-name = "io";
-					/* start address:0x100000 */
-					/* leaving 1 MB pad for start */
 					iova-region-start = <0x0 0x100000>;
-					/* Length: 0xffe00000 */
-					/* leaving 1 MB pad at end */
 					iova-region-len = <0x0 0xffe00000>;
 					iova-region-id = <0x3>;
 					status = "ok";
@@ -944,52 +914,39 @@
 			};
 			icp_iova_mem_map: iova-mem-map {
 				iova-mem-region-shared1 {
-					/* Shared region is ~900MB long */
 					iova-region-name = "shared";
-					/* Start address: 0x80e00000 */
 					iova-region-start = <0x0 0x80e00000>;
-					/* Length: 0x38400000 */
 					iova-region-len = <0x0 0x38400000>;
 					iova-region-id = <0x1>;
 					status = "ok";
 				};
 
 				iova-mem-region-shared2 {
-					/* Shared region is ~900MB long */
 					iova-region-name = "shared";
-					/* Start address: 0xb9200000 */
 					iova-region-start = <0x0 0xb9200000>;
-					/* Length: 0x38400000 */
 					iova-region-len = <0x0 0x38400000>;
 					iova-region-id = <0x1>;
 					status = "ok";
 				};
 
 				iova-mem-region-fwuncached-region1 {
-					/* FW uncached region is 5 MB long */
 					iova-region-name = "fw_uncached";
-					/* Start address: 0x80400000 */
 					iova-region-start = <0x0 0x80400000>;
-					/* Length: 0x500000 */
 					iova-region-len = <0x0 0x500000>;
 					iova-region-id = <0x6>;
 					subregion_support;
 					status = "ok";
 
-					/* Used for HFI queues/sec heap */
 					iova-mem-region-generic-region {
 						iova-region-name = "icp_hfi";
 						iova-region-start = <0x0 0x80500000>;
-						/* Length: 0x200000 */
 						iova-region-len = <0x0 0x200000>;
 						iova-region-id = <0x0>;
 					};
 
-					/* Global Sync Memory for IPC */
 					iova-mem-region-global-sync-region {
 						iova-region-name = "global_sync";
 						iova-region-start = <0x0 0x80400000>;
-						/* Length: 0x100000 */
 						iova-region-len = <0x0 0x100000>;
 						iova-region-id = <0x3>;
 						phy-addr = <0x82600000>;
@@ -997,30 +954,23 @@
 				};
 
 				iova-mem-region-fwuncached-region2 {
-					/* FW uncached region is 5 MB long */
 					iova-region-name = "fw_uncached";
-					/* Start address: 0x80900000 */
 					iova-region-start = <0x0 0x80900000>;
-					/* Length: 0x500000 */
 					iova-region-len = <0x0 0x500000>;
 					iova-region-id = <0x6>;
 					subregion_support;
 					status = "ok";
 
-					/* Used for HFI queues/sec heap */
 					iova-mem-region-generic-region {
 						iova-region-name = "icp_hfi";
 						iova-region-start = <0x0 0x80a00000>;
-						/* Length: 0x200000 */
 						iova-region-len = <0x0 0x200000>;
 						iova-region-id = <0x0>;
 					};
 
-					/* Global Sync Memory for IPC */
 					iova-mem-region-global-sync-region {
 						iova-region-name = "global_sync";
 						iova-region-start = <0x0 0x80900000>;
-						/* Length: 0x100000 */
 						iova-region-len = <0x0 0x100000>;
 						iova-region-id = <0x3>;
 						phy-addr = <0x82600000>;
@@ -1028,7 +978,6 @@
 				};
 
 				iova-mem-device-region {
-					/* Device region is appropriate 1MB */
 					iova-region-name = "device";
 					iova-region-start = <0x0 0x80100000>;
 					iova-region-len = <0x0 0x300000>;
@@ -1069,22 +1018,16 @@
 				};
 
 				iova-mem-region-io {
-					/* IO region is approximately 60 GB */
 					iova-region-name = "io";
-					/* Start address: 0xf1600000 */
 					iova-region-start = <0x0 0xf1600000>;
-					/* Length: 0xf0ea00000 */
 					iova-region-len = <0xf 0x0ea00000>;
 					iova-region-id = <0x3>;
 					status = "ok";
 				};
 
 				iova-mem-qdss-region {
-					/* QDSS region is appropriate 1MB */
 					iova-region-name = "qdss";
-					/* Start address: 0x80000000 */
 					iova-region-start = <0x0 0x80000000>;
-					/* Length: 0x100000 */
 					iova-region-len = <0x0 0x100000>;
 					iova-region-id = <0x5>;
 					qdss-phy-addr = <0x37790000>;
@@ -1107,9 +1050,7 @@
 			rt_cdm_iova_mem_map: iova-mem-map {
 				iova-mem-region-io {
 					iova-region-name = "io";
-					/* 1 MB pad for start */
 					iova-region-start = <0x0 0x100000>;
-					/* 1 MB pad for end */
 					iova-region-len = <0x0 0xffe00000>;
 					iova-region-id = <0x3>;
 					status = "ok";

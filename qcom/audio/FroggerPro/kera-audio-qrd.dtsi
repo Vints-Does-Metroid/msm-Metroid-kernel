@@ -77,14 +77,12 @@
 
 &qupv3_se6_i2c {
 	status = "ok";
-	/* AWINIC AW882XX Smart PA */
 	aw882xx_smartpa@34 {
 		compatible = "awinic,aw882xx_smartpa";
 		reg = <0x34>;
 		reset-gpio = <&tlmm 146 0>;
-		//irq-gpio = <&tlmm 136 0x2008>;
 		sync-load = <1>;
-		sound-channel = <0>; /*0:pri_l 1:pri_r 2:sec_l 3:sec_r*/
+		sound-channel = <0>;
 		aw-re-min = <4000>;
 		aw-re-max= <30000>;
 		aw-cali-mode = "none";
@@ -95,16 +93,14 @@
 		compatible = "awinic,aw882xx_smartpa";
 		reg = <0x35>;
 		reset-gpio = <&tlmm 147 0>;
-		//irq-gpio = <&tlmm 143 0x2008>;
 		sync-load = <1>;
-		sound-channel = <1>; /*0:pri_l 1:pri_r 2:sec_l 3:sec_r*/
+		sound-channel = <1>;
 		aw-re-min = <4000>;
 		aw-re-max= <30000>;
 		aw-cali-mode = "none";
 		monitor-mode = "hal_monitor";
 		status = "okay";
 	};
-	/* AWINIC AW882XX Smart PA End */
 };
 
 &kera_snd {

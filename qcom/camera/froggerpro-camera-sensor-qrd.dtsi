@@ -23,43 +23,36 @@
             SGM_L1M: SGM_L1M {
                 regulator-min-microvolt = <528000>;
                 regulator-max-microvolt = <1504000>;
-                // init-voltage = <1150000>;
                 regulator-name ="SGM_L1M";
             };
             SGM_L2M: SGM_L2M {
                 regulator-min-microvolt = <528000>;
                 regulator-max-microvolt = <1504000>;
-                // init-voltage = <1200000>;
                 regulator-name = "SGM_L2M";
             };
             SGM_L3M: SGM_L3M {
                 regulator-min-microvolt = <1504000>;
                 regulator-max-microvolt = <3544000>;
-                // init-voltage = <2804000>;
                 regulator-name = "SGM_L3M";
             };
             SGM_L4M: SGM_L4M {
                 regulator-min-microvolt = <1504000>;
                 regulator-max-microvolt = <3544000>;
-                // init-voltage = <2704000>;
                 regulator-name = "SGM_L4M";
             };
             SGM_L5M: SGM_L5M {
                 regulator-min-microvolt = <1504000>;
                 regulator-max-microvolt = <3544000>;
-                // init-voltage = <2804000>;
                 regulator-name = "SGM_L5M";
             };
             SGM_L6M: SGM_L6M {
                 regulator-min-microvolt = <1504000>;
                 regulator-max-microvolt = <3544000>;
-                // init-voltage = <2804000>;
                 regulator-name ="SGM_L6M";
             };
             SGM_L7M: SGM_L7M {
                 regulator-min-microvolt = <1504000>;
                 regulator-max-microvolt = <3544000>;
-                // init-voltage = <3100000>;
                 regulator-name = "SGM_L7M";
             };
         };
@@ -76,25 +69,21 @@
 			AW_LDO1: AW_LDO1 {
 				regulator-min-microvolt = <600000>;
 				regulator-max-microvolt = <2130000>;
-				// init-voltage = <1150000>;
 				regulator-name ="AW_LDO1";
 			};
 			AW_LDO2: AW_LDO2 {
 				regulator-min-microvolt = <600000>;
 				regulator-max-microvolt = <2130000>;
-				// init-voltage = <1200000>;
 				regulator-name = "AW_LDO2";
 			};
 			AW_LDO3: AW_LDO3 {
 				regulator-min-microvolt = <1200000>;
 				regulator-max-microvolt = <4387500>;
-				// init-voltage = <2804000>;
 				regulator-name = "AW_LDO3";
 			};
 			AW_LDO4: AW_LDO4 {
 				regulator-min-microvolt = <1200000>;
 				regulator-max-microvolt = <4387500>;
-				// init-voltage = <2704000>;
 				regulator-name = "AW_LDO4";
 			};
 		};
@@ -151,6 +140,17 @@
 		gpio = <&pm8550vs_d_gpios 6 0>;
 	};
 
+	camera3_ois_ldo: gpio-regulator@3 {
+		compatible = "regulator-fixed";
+		reg = <0x03>;
+		regulator-name = "camera3_ois_ldo";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-enable-ramp-delay = <233>;
+		enable-active-high;
+		gpio = <&tlmm 59 0>;
+	};
+
 	qcom,cam-res-mgr {
 		compatible = "qcom,cam-res-mgr";
 		status = "ok";
@@ -158,7 +158,6 @@
 };
 
 &cam_cci0 {
-	/* EEPROM (UWide) */
 	eeprom_wide: qcom,eeprom0 {
 		cell-index = <0>;
 		compatible = "qcom,eeprom";
@@ -190,7 +189,6 @@
 		status = "ok";
 	};
 
-	/* EEPROM (UWide) */
 	eeprom_uw: qcom,eeprom2 {
 		cell-index = <2>;
 		compatible = "qcom,eeprom";
@@ -235,7 +233,6 @@
  		status = "ok";
  	};
 
-    /* IMX896 (UWide) */
     qcom,cam-sensor0 {
             cell-index = <0>;
             compatible = "qcom,cam-sensor";
@@ -280,7 +277,6 @@
             status = "ok";
     };
 
-    /* IMX355 (UWide) */
     qcom,cam-sensor2 {
             cell-index = <2>;
             compatible = "qcom,cam-sensor";
@@ -322,7 +318,6 @@
 };
 
 &cam_cci1 {
-	/* EEPROM (Front) */
 	eeprom_front: qcom,eeprom1 {
 		cell-index = <1>;
 		compatible = "qcom,eeprom";
@@ -354,7 +349,6 @@
 		status = "ok";
 	};
 
-	/* EEPROM (Tele) */
 	eeprom_tele: qcom,eeprom3 {
 		cell-index = <3>;
 		compatible = "qcom,eeprom";
@@ -399,7 +393,6 @@
 		status = "ok";
 	};
 
-	/* kd1 (front) */
 	qcom,cam-sensor1 {
 		cell-index = <1>;
 		compatible = "qcom,cam-sensor";
@@ -437,7 +430,6 @@
 		clock-rates = <19200000>;
 		status = "ok";
 	};
-	/* JN5 (tele) */
 	qcom,cam-sensor3 {
 		cell-index = <3>;
 		compatible = "qcom,cam-sensor";
@@ -453,12 +445,14 @@
 		cam_clk-supply = <&cam_cc_titan_top_gdsc>;
 		cam_vana-supply = <&SGM_L3M>;
 		cam_vaf-supply = <&SGM_L6M>;
+		cam_v_custom1-supply = <&L13B>;
+		cam_v_custom2-supply = <&camera3_ois_ldo>;
 		regulator-names = "cam_vio", "cam_vdig", "cam_clk",
-			"cam_vana", "cam_vaf";
+			"cam_vana", "cam_v_custom1", "cam_v_custom2", "cam_vaf";
 		rgltr-cntrl-support;
-		rgltr-min-voltage = <1800000 1000000 0 2200000 3304000>;
-		rgltr-max-voltage = <1800000 1000000 0 2200000 3304000>;
-		rgltr-load-current = <5200 590000 0 85000 173000>;
+		rgltr-min-voltage = <1800000 1000000 0 2200000 3300000 3300000 3304000>;
+		rgltr-max-voltage = <1800000 1000000 0 2200000 3300000 3300000 3304000>;
+		rgltr-load-current = <5200 590000 0 85000 280000 280000 173000>;
 		gpio-no-mux = <0>;
 		pinctrl-names = "cam_default", "cam_suspend";
 		pinctrl-0 = <&cam_sensor_mclk2_active

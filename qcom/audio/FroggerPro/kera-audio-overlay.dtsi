@@ -33,18 +33,6 @@
 		clock-names = "lpass_audio_hw_vote";
 		clocks = <&lpass_audio_hw_vote 0>;
 		qcom,va-clk-mux-select = <1>;
-		/*
-		 * Clk divding factors for each DMIC pair.
-		 * Valid entries for each DMIC pair:
-		 *	2, 3, 4, 6, 8, 16
-		 *
-		 * These factors are translated to corresponding config values
-		 *  for the following registers,
-		 *   -- LPASS_VA_TOP_CSR_DMIC0_CTL,
-		 *   -- LPASS_VA_TOP_CSR_DMIC1_CTL,
-		 *   -- LPASS_VA_TOP_CSR_DMIC2_CTL,
-		 *   -- LPASS_VA_TOP_CSR_DMIC3_CTL,
-		 */
 		qcom,va-dmic-clk-div-factor = <16 16 16 16>;
 		qcom,default-clk-id = <TX_CORE_CLK>;
 		qcom,use-clk-id = <VA_CORE_CLK>;
@@ -94,18 +82,6 @@
 	tx_macro: tx-macro@6AE0000 {
 		compatible = "qcom,lpass-cdc-tx-macro";
 		qcom,default-clk-id = <TX_CORE_CLK>;
-		/*
-		 * Clk divding factors for each DMIC pair.
-		 * Valid entries for each DMIC pair:
-		 *	2, 3, 4, 6, 8, 16
-		 *
-		 * These factors are translated to corresponding config values
-		 *  for the following registers,
-		 *   -- LPASS_VA_TOP_CSR_DMIC0_CTL,
-		 *   -- LPASS_VA_TOP_CSR_DMIC1_CTL,
-		 *   -- LPASS_VA_TOP_CSR_DMIC2_CTL,
-		 *   -- LPASS_VA_TOP_CSR_DMIC3_CTL,
-		 */
 		qcom,tx-dmic-clk-div-factor = <4 4 4 4>;
 		qcom,is-used-swr-gpio = <0>;
 	};
@@ -139,14 +115,11 @@
 				<9 HIFI_PCM_L 0x01>, <9 HIFI_PCM_R 0x2>,
 				<10 HPTH 0x03>, <11 CMPT 0x03>, <12 IPCM 0x03>;
 
-			/* num-dev is 2 if WCD RX and PMIC SWR Slaves are connected */
-			/* num-dev is 1 if only WCD RX slave is connected */
 			qcom,swr-num-dev = <1>;
 			qcom,swr-clock-stop-mode0 = <1>;
 			swr_haptics: swr_haptics@f0170220 {
 				compatible = "qcom,pmih010x-swr-haptics";
 				reg = <0x03 0xf0170220>;
-				//swr-slave-supply = <&hap_swr_slave_reg>;
 				qcom,rx_swr_ch_map = <0 0x01 0x01 0 PCM_OUT1>;
 				status = "disabled";
 			};

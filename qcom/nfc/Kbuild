@@ -1,5 +1,4 @@
 ifeq ($(CONFIG_ARCH_SUN),y)
-# Modify by tanbaohong BELLP-385 20250820 begin
 ifeq ($(CONFIG_NOTHING_IS_FROGGERPRO),y)
 dtbo-y += st/kera-nfc_froggerpro.dtbo
 else
@@ -23,7 +22,6 @@ dtbo-y += st/sun-nfc.dtbo \
           st/kera-nfc.dtbo
 endif
 endif
-# Modify by tanbaohong BELLP-385 20250820 end
 ifeq ($(CONFIG_ARCH_PARROT),y)
 dtbo-y += nxp/parrot-nfc.dtbo \
           nxp/parrot-nfc-qrd.dtbo \

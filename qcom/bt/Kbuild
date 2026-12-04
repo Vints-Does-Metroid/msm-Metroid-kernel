@@ -9,7 +9,6 @@ dtbo-y += tuna-kiwi-bt.dtbo
 endif
 
 ifeq ($(CONFIG_ARCH_KERA), y)
-# shangfei add bt device tree for Froggerpro SQ772-331 20250818
 ifeq ($(CONFIG_NOTHING_IS_FROGGERPRO), y)
 dtbo-y += kera-qca6750-bt_froggerpro.dtbo
 else

@@ -361,8 +361,6 @@
 
 &pmih010x_eusb2_repeater {
 	qcom,param-override-seq =
-		/* <value reg_offset> */
-		/* Adjust HS trasmit amplitude */
 		<0x9 0x51
 		 0x1 0x52
 		 0x6 0x53
@@ -374,8 +372,6 @@
 		 0x3 0x59>;
 
 	qcom,host-param-override-seq =
-		/* <value reg_offset> */
-		/* Adjust HS trasmit amplitude */
 		<0x7 0x51
 		 0x1 0x52
 		 0x7 0x53

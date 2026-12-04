@@ -6,7 +6,6 @@
 
 	nothing_secure_element {
 		compatible = "nothing,secure_element";
-		// HWIO_OEM_SECURITY_POLICY_LSB_ADDR
 		oem_sec_boot_addr = <0x221c8cf0>;
 	};
 };
