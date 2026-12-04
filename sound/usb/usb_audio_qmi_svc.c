@@ -1037,6 +1037,13 @@ static void uaudio_connect(struct snd_usb_audio *chip)
 
 	uadev[chip->card->number].chip = chip;
 	uadev[chip->card->number].sb = sb;
+	if ((uadev[chip->card->number].chip->usb_id == 0x12d13a07)
+		||(uadev[chip->card->number].chip->usb_id == 0x2fc6f826)
+		||(uadev[chip->card->number].chip->usb_id == 0x27173801)
+		||(uadev[chip->card->number].chip->usb_id == 0x27173803)) {
+		uaudio_info("WA for audio headset!");
+		uadev[chip->card->number].chip->quirk_flags |= QUIRK_FLAG_CTL_MSG_DELAY_1M;
+	}
 }
 
 /*
@@ -1555,7 +1562,7 @@ static void handle_uaudio_stream_req(struct qmi_handle *handle,
 	}
 
 	uadev[pcm_card_num].ctrl_intf = chip->ctrl_intf;
-
+	atomic_inc(&chip->usage_count);
 	if (req_msg->enable) {
 		mutex_lock(&chip->mutex);
 		atomic_inc(&uadev[pcm_card_num].in_use);
@@ -1608,7 +1615,7 @@ static void handle_uaudio_stream_req(struct qmi_handle *handle,
 
 		disable_audio_stream(subs);
 	}
-
+	atomic_dec(&chip->usage_count);
 response:
 	if (!req_msg->enable && ret != -EINVAL && ret != -ENODEV) {
 		mutex_lock(&chip->mutex);
