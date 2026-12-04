@@ -16,6 +16,7 @@
 #include <linux/soc/qcom/qcom_aoss.h>
 #include <linux/soc/qcom/smem.h>
 #include <linux/soc/qcom/smem_state.h>
+#include <linux/slab.h>
 #include <linux/remoteproc.h>
 #include <linux/kobject.h>
 #include <linux/delay.h>
@@ -30,6 +31,9 @@
 #include "qcom_common.h"
 #include "qcom_q6v5.h"
 #include <trace/events/rproc_qcom.h>
+
+/* Nothing userspace listens for crash events on the first remoteproc */
+static struct platform_device *q6v5_pdev;
 
 #define Q6V5_LOAD_STATE_MSG_LEN	64
 #define Q6V5_PANIC_DELAY_MS	200
@@ -401,6 +405,23 @@ static void symbol_loader_work(struct work_struct *work)
 }
 #endif
 
+static void q6v5_send_crash_uevent(struct qcom_q6v5 *q6v5, const char *msg)
+{
+	char *envp[3] = { NULL };
+
+	if (!q6v5_pdev)
+		return;
+
+	envp[0] = kasprintf(GFP_KERNEL, "SUBSYS_NAME=%s", dev_name(q6v5->dev));
+	envp[1] = kasprintf(GFP_KERNEL, "CRASH_REASON=%s",
+			    IS_ERR_OR_NULL(msg) ? "" : msg);
+	if (envp[0] && envp[1])
+		kobject_uevent_env(&q6v5_pdev->dev.kobj, KOBJ_CHANGE, envp);
+
+	kfree(envp[0]);
+	kfree(envp[1]);
+}
+
 static irqreturn_t q6v5_wdog_interrupt(int irq, void *data)
 {
 	struct qcom_q6v5 *q6v5 = data;
@@ -448,6 +469,7 @@ static irqreturn_t q6v5_wdog_interrupt(int irq, void *data)
 	if (q6v5->rproc->recovery_disabled) {
 		queue_work(system_unbound_wq, &q6v5->crash_handler);
 	} else {
+		q6v5_send_crash_uevent(q6v5, msg);
 		__pm_stay_awake(q6v5->ws);
 		rproc_report_crash(q6v5->rproc, RPROC_WATCHDOG);
 	}
@@ -506,6 +528,7 @@ static irqreturn_t q6v5_fatal_interrupt(int irq, void *data)
 	if (q6v5->rproc->recovery_disabled) {
 		queue_work(system_unbound_wq, &q6v5->crash_handler);
 	} else {
+		q6v5_send_crash_uevent(q6v5, msg);
 		__pm_stay_awake(q6v5->ws);
 		rproc_report_crash(q6v5->rproc, RPROC_FATAL_ERROR);
 	}
@@ -729,6 +752,9 @@ int qcom_q6v5_init(struct qcom_q6v5 *q6v5, struct platform_device *pdev,
 		   void (*handover)(struct qcom_q6v5 *q6v5))
 {
 	int ret;
+
+	if (!q6v5_pdev)
+		q6v5_pdev = pdev;
 
 	q6v5->rproc = rproc;
 	q6v5->dev = &pdev->dev;
