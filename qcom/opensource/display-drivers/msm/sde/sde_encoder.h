@@ -416,6 +416,9 @@ struct sde_encoder_virt {
 	struct sde_cesta_client *cesta_client;
 	bool cesta_enable_frame;
 	bool cesta_scc_override;
+
+	atomic_t vid_wait_vsync_cnt;
+	wait_queue_head_t wait_queue;
 };
 
 #define to_sde_encoder_virt(x) container_of(x, struct sde_encoder_virt, base)

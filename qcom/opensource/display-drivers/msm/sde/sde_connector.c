@@ -626,6 +626,13 @@ done:
 	sde_vm_unlock(sde_kms);
 }
 
+int nt_update_backlight(void)
+{
+	int rc = 0;
+	rc = sde_backlight_device_update_status(panel_feature_sde_conn->bl_device);
+	return rc;
+}
+
 static int sde_backlight_device_get_brightness(struct backlight_device *bd)
 {
 	return 0;
@@ -3617,6 +3624,11 @@ static ssize_t panel_id1_show(struct kobject *kobj, struct kobj_attribute *attr,
 	const char *change_page00_cmd = "0x15 0x01 0x00 0x01 0x00 0x00 0x02 0xFE 0x00";
 	struct sde_connector *sde_conn = panel_feature_sde_conn;
 	int code_len = 44;
+	static int cached_id = -1;
+
+	if (cached_id != -1) {
+		return sprintf(buf, "%.2x\n", cached_id);
+	}
 
 	nt_tx_cmd(sde_conn, change_page46_cmd, code_len);
 	nt_tx_cmd(sde_conn, change_page02_cmd, code_len);
@@ -3625,8 +3637,9 @@ static ssize_t panel_id1_show(struct kobject *kobj, struct kobj_attribute *attr,
 	nt_tx_cmd(sde_conn, change_page46_cmd, code_len);
 	nt_tx_cmd(sde_conn, change_page06_cmd, code_len);
 	nt_tx_cmd(sde_conn, change_page00_cmd, code_len);
+	cached_id = sde_conn->cmd_rx_buf[0];
 
-	return sprintf(buf, "%.2x\n", sde_conn->cmd_rx_buf[0]);
+	return sprintf(buf, "%.2x\n", cached_id);
 }
 
 static ssize_t panel_id2_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
@@ -3638,6 +3651,11 @@ static ssize_t panel_id2_show(struct kobject *kobj, struct kobj_attribute *attr,
 	const char *change_page00_cmd = "0x15 0x01 0x00 0x01 0x00 0x00 0x02 0xFE 0x00";
 	struct sde_connector *sde_conn = panel_feature_sde_conn;
 	int code_len = 44;
+	static int cached_id = -1;
+
+	if (cached_id != -1) {
+		return sprintf(buf, "%.2x\n", cached_id);
+	}
 
 	nt_tx_cmd(sde_conn, change_page46_cmd, code_len);
 	nt_tx_cmd(sde_conn, change_page02_cmd, code_len);
@@ -3646,8 +3664,9 @@ static ssize_t panel_id2_show(struct kobject *kobj, struct kobj_attribute *attr,
 	nt_tx_cmd(sde_conn, change_page46_cmd, code_len);
 	nt_tx_cmd(sde_conn, change_page06_cmd, code_len);
 	nt_tx_cmd(sde_conn, change_page00_cmd, code_len);
+	cached_id = sde_conn->cmd_rx_buf[0];
 
-	return sprintf(buf, "%.2x\n", sde_conn->cmd_rx_buf[0]);
+	return sprintf(buf, "%.2x\n", cached_id);
 }
 
 static ssize_t panel_id3_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
@@ -3659,6 +3678,11 @@ static ssize_t panel_id3_show(struct kobject *kobj, struct kobj_attribute *attr,
 	const char *change_page00_cmd = "0x15 0x01 0x00 0x01 0x00 0x00 0x02 0xFE 0x00";
 	struct sde_connector *sde_conn = panel_feature_sde_conn;
 	int code_len = 44;
+	static int cached_id = -1;
+
+	if (cached_id != -1) {
+		return sprintf(buf, "%.2x\n", cached_id);
+	}
 
 	nt_tx_cmd(sde_conn, change_page46_cmd, code_len);
 	nt_tx_cmd(sde_conn, change_page02_cmd, code_len);
@@ -3667,8 +3691,9 @@ static ssize_t panel_id3_show(struct kobject *kobj, struct kobj_attribute *attr,
 	nt_tx_cmd(sde_conn, change_page46_cmd, code_len);
 	nt_tx_cmd(sde_conn, change_page06_cmd, code_len);
 	nt_tx_cmd(sde_conn, change_page00_cmd, code_len);
+	cached_id = sde_conn->cmd_rx_buf[0];
 
-	return sprintf(buf, "%.2x\n", sde_conn->cmd_rx_buf[0]);
+	return sprintf(buf, "%.2x\n", cached_id);
 }
 #else
 static ssize_t panel_id1_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
@@ -3678,12 +3703,18 @@ static ssize_t panel_id1_show(struct kobject *kobj, struct kobj_attribute *attr,
 	const char *change_page00_cmd = "0x15 0x01 0x00 0x01 0x00 0x00 0x02 0xFE 0x00";
 	struct sde_connector *sde_conn = panel_feature_sde_conn;
 	int code_len = 44;
+	static int cached_id = -1;
+
+	if (cached_id != -1) {
+		return sprintf(buf, "%.2x\n", cached_id);
+	}
 
 	nt_tx_cmd(sde_conn, change_page_cmd, code_len);
 	nt_rx_cmd(sde_conn, read_id_cmd, code_len);
 	nt_tx_cmd(sde_conn, change_page00_cmd, code_len);
+	cached_id = sde_conn->cmd_rx_buf[0];
 
-	return sprintf(buf, "%.2x\n", sde_conn->cmd_rx_buf[0]);
+	return sprintf(buf, "%.2x\n", cached_id);
 }
 
 static ssize_t panel_id2_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
@@ -3693,12 +3724,18 @@ static ssize_t panel_id2_show(struct kobject *kobj, struct kobj_attribute *attr,
 	const char *change_page00_cmd = "0x15 0x01 0x00 0x01 0x00 0x00 0x02 0xFE 0x00";
 	struct sde_connector *sde_conn = panel_feature_sde_conn;
 	int code_len = 44;
+	static int cached_id = -1;
+
+	if (cached_id != -1) {
+		return sprintf(buf, "%.2x\n", cached_id);
+	}
 
 	nt_tx_cmd(sde_conn, change_page_cmd, code_len);
 	nt_rx_cmd(sde_conn, read_id_cmd, code_len);
 	nt_tx_cmd(sde_conn, change_page00_cmd, code_len);
+	cached_id = sde_conn->cmd_rx_buf[0];
 
-	return sprintf(buf, "%.2x\n", sde_conn->cmd_rx_buf[0]);
+	return sprintf(buf, "%.2x\n", cached_id);
 }
 
 static ssize_t panel_id3_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
@@ -3708,12 +3745,18 @@ static ssize_t panel_id3_show(struct kobject *kobj, struct kobj_attribute *attr,
 	const char *change_page00_cmd = "0x15 0x01 0x00 0x01 0x00 0x00 0x02 0xFE 0x00";
 	struct sde_connector *sde_conn = panel_feature_sde_conn;
 	int code_len = 44;
+	static int cached_id = -1;
+
+	if (cached_id != -1) {
+		return sprintf(buf, "%.2x\n", cached_id);
+	}
 
 	nt_tx_cmd(sde_conn, change_page_cmd, code_len);
 	nt_rx_cmd(sde_conn, read_id_cmd, code_len);
 	nt_tx_cmd(sde_conn, change_page00_cmd, code_len);
+	cached_id = sde_conn->cmd_rx_buf[0];
 
-	return sprintf(buf, "%.2x\n", sde_conn->cmd_rx_buf[0]);
+	return sprintf(buf, "%.2x\n", cached_id);
 }
 #endif
 

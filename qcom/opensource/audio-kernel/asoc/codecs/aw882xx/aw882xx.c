@@ -37,7 +37,7 @@
 #include "aw882xx_bin_parse.h"
 #include "aw882xx_spin.h"
 
-#define AW882XX_DRIVER_VERSION "v2.0.5"
+#define AW882XX_DRIVER_VERSION "v2.0.5.1"
 #define AW882XX_I2C_NAME "aw882xx_smartpa"
 
 #define AW_READ_CHIPID_RETRIES		5	/* 5 times */
@@ -401,7 +401,11 @@ static int aw882xx_mute(struct snd_soc_dai *dai, int mute, int stream)
 		cancel_delayed_work_sync(&aw882xx->start_work);
 		mutex_lock(&aw882xx->lock);
 		g_algo_auth_st = AW_ALGO_AUTH_WAIT;
-		aw882xx_device_stop(aw882xx->aw_pa);
+		if (aw882xx->mute_sync)
+			aw882xx_device_stop(aw882xx->aw_pa);
+		else
+			queue_delayed_work(aw882xx->work_queue,
+					&aw882xx->stop_work, 0);
 		mutex_unlock(&aw882xx->lock);
 	} else {
 		if (aw882xx->fw_status == AW_DEV_FW_FAILED) {
@@ -409,6 +413,7 @@ static int aw882xx_mute(struct snd_soc_dai *dai, int mute, int stream)
 			return 0;
 		}
 		aw882xx->pstream = true;
+		cancel_delayed_work_sync(&aw882xx->stop_work);
 		mutex_lock(&aw882xx->lock);
 		if (aw882xx->mute_sync)
 			aw882xx_start_pa(aw882xx);
@@ -1310,6 +1315,17 @@ static void aw882xx_startup_work(struct work_struct *work)
 	mutex_unlock(&aw882xx->lock);
 }
 
+static void aw882xx_stop_work(struct work_struct *work)
+{
+	struct aw882xx *aw882xx = container_of(work, struct aw882xx, stop_work.work);
+
+	aw_dev_info(aw882xx->dev, "enter");
+
+	mutex_lock(&aw882xx->lock);
+	aw882xx_device_stop(aw882xx->aw_pa);
+	mutex_unlock(&aw882xx->lock);
+}
+
 static void aw882xx_dc_prot_work(struct work_struct *work)
 {
 	struct aw882xx *aw882xx = container_of(work, struct aw882xx, dc_work.work);
@@ -1985,6 +2001,7 @@ static int aw882xx_codec_probe(aw_snd_soc_codec_t *aw_codec)
 
 	aw882xx->aw_pa->work_queue =  aw882xx->work_queue;
 	INIT_DELAYED_WORK(&aw882xx->start_work, aw882xx_startup_work);
+	INIT_DELAYED_WORK(&aw882xx->stop_work, aw882xx_stop_work);
 	INIT_DELAYED_WORK(&aw882xx->interrupt_work, aw882xx_interrupt_work);
 	INIT_DELAYED_WORK(&aw882xx->dc_work, aw882xx_dc_prot_work);
 	INIT_DELAYED_WORK(&aw882xx->fw_work, aw882xx_request_firmware);

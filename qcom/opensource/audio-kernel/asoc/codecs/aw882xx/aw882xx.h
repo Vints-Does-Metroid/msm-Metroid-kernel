@@ -202,6 +202,7 @@ struct aw882xx {
 
 	struct workqueue_struct *work_queue;
 	struct delayed_work start_work;
+	struct delayed_work stop_work;
 	struct delayed_work interrupt_work;
 	struct delayed_work dc_work;
 	struct delayed_work fw_work;

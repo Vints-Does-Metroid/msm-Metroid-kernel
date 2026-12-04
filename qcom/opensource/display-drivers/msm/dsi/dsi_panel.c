@@ -21,7 +21,6 @@
 #include "sde_hw_catalog.h"
 #include <linux/soc/qcom/nt_display_notifier.h>
 #include "sde_trace.h"
-
 /**
  * topology is currently defined by a set of following 3 values:
  * 1. num of layer mixers
@@ -390,6 +389,10 @@ static int dsi_panel_power_on(struct dsi_panel *panel)
 		goto error_disable_gpio;
 	}
 
+#if (IS_ENABLED(CONFIG_NOTHING_IS_FROGGERPRO))
+	DSI_INFO("successful\n");
+#endif
+
 	goto exit;
 
 error_disable_gpio:
@@ -444,6 +447,10 @@ static int dsi_panel_power_off(struct dsi_panel *panel)
 	if (rc)
 		DSI_ERR("[%s] failed to enable vregs, rc=%d\n",
 				panel->name, rc);
+
+#if (IS_ENABLED(CONFIG_NOTHING_IS_FROGGERPRO))
+	DSI_INFO("successful\n");
+#endif
 
 	return rc;
 }
@@ -795,21 +802,43 @@ int dsi_panel_set_backlight(struct dsi_panel *panel, u32 bl_lvl)
 	int rc = 0;
 	u32 hw_bl_lvl;
 	struct dsi_backlight_config *bl = &panel->bl_config;
+	int aod_level = 2;
 
 	if (panel->host_config.ext_bridge_mode)
 		return 0;
+#if (IS_ENABLED(CONFIG_NOTHING_IS_FROGGERPRO))
+	if (30 == panel->cur_mode->timing.refresh_rate) {
+		if (bl_lvl >= 3500) {
+			bl_lvl = 16380;
+			aod_level = 3;
+		} else if (bl_lvl >= 2500) {
+			bl_lvl = 7449;
+			aod_level = 2;
+		} else {
+			bl_lvl = 4;
+			aod_level = 1;
+		}
+		DSI_INFO("[enter aod]brightness: %d, aod_level: %d\n",
+			panel->bl_config.brightness, aod_level);
+	}
+#else
 	if ((panel->power_mode == SDE_MODE_DPMS_LP1) ||
 		(panel->power_mode == SDE_MODE_DPMS_LP2)) {
 		if (bl_lvl >= 1000) {
 			bl_lvl = 4095;
+			aod_level = 3;
 		} else if (bl_lvl >= 600) {
 			bl_lvl = 2862;
+			aod_level = 2;
 		} else {
 			bl_lvl = 16;
+			aod_level = 1;
 		}
-		DSI_INFO("recovery brightness  %d to aod_level %d\n",
-			panel->bl_config.brightness, bl_lvl);
+		DSI_INFO("[enter aod]brightness: %d, aod_level: %d\n",
+			panel->bl_config.brightness, aod_level);
 	}
+#endif
+
 	hw_bl_lvl = dsi_panel_apply_low_bl_floor(panel, bl_lvl, false);
 	DSI_DEBUG("backlight type:%d lvl:%d hw_lvl:%d\n", bl->type, bl_lvl,
 		  hw_bl_lvl);
@@ -864,7 +893,6 @@ static u32 dsi_panel_get_brightness(struct dsi_backlight_config *bl)
 	DSI_DEBUG("cur_bl_level=%d\n", cur_bl_level);
 	return cur_bl_level;
 }
-
 int dsi_panel_set_lhbm_state(struct dsi_panel *panel, unsigned long fp_status)
 {
 	int rc = 0;
@@ -874,7 +902,6 @@ int dsi_panel_set_lhbm_state(struct dsi_panel *panel, unsigned long fp_status)
 		DSI_ERR("invalid params\n");
 		return -EINVAL;
 	}
-
 	mutex_lock(&panel->panel_lock);
 	if (panel->panel_initialized) {
 		if (fp_status && !panel->lhbm_state) {
@@ -2063,7 +2090,6 @@ static int dsi_panel_parse_dyn_clk_caps(struct dsi_panel *panel)
 	DSI_DEBUG("Dynamic clock type is [%s]\n", type);
 	return 0;
 }
-
 static void dsi_panel_parse_dfps_porches(struct dsi_parser_utils *utils,
 	u32 **dfps_porch_list, const char *porch_type, u32 dfps_list_len) {
 	int rc = 0;
@@ -2084,7 +2110,6 @@ static void dsi_panel_parse_dfps_porches(struct dsi_parser_utils *utils,
 		DSI_INFO("[%d] ", (*dfps_porch_list)[i]);
 	}
 }
-
 static int dsi_panel_parse_dfps_caps(struct dsi_panel *panel)
 {
 	int rc = 0;
@@ -2151,7 +2176,6 @@ static int dsi_panel_parse_dfps_caps(struct dsi_panel *panel)
 		goto error;
 	}
 	dfps_caps->dfps_support = true;
-
 	if (dfps_caps->type == DSI_DFPS_IMMEDIATE_HV_P) {
 		dsi_panel_parse_dfps_porches(utils, &dfps_caps->dfps_hfp_list, "qcom,dsi-dfps-hfp-list",
 			dfps_caps->dfps_list_len);
@@ -2166,7 +2190,6 @@ static int dsi_panel_parse_dfps_caps(struct dsi_panel *panel)
 		dsi_panel_parse_dfps_porches(utils, &dfps_caps->dfps_vpw_list, "qcom,dsi-dfps-vpw-list",
 			dfps_caps->dfps_list_len);
 	}
-
 	/* calculate max and min fps */
 	dfps_caps->max_refresh_rate = dfps_caps->dfps_list[0];
 	dfps_caps->min_refresh_rate = dfps_caps->dfps_list[0];
@@ -4478,9 +4501,7 @@ struct dsi_panel *dsi_panel_get(struct device *parent,
 		       panel->name, rc);
 		goto error;
 	}
-
 	panel->power_mode = SDE_MODE_DPMS_ON;
-	/* panel->power_mode = SDE_MODE_DPMS_OFF;@} */
 
 	rc = utils->read_u32(utils->data, "qcom,mdss-dsi-panel-version", &panel->panel_version);
 	if (rc) {
@@ -5794,11 +5815,14 @@ int dsi_panel_post_switch(struct dsi_panel *panel)
 	return rc;
 }
 
+extern int nt_update_backlight(void);
 int send_refreshrate_cmd(struct dsi_panel *panel, int refreshrate)
 {
 	int rc = 0;
+	int brightness;
+	enum dsi_cmd_set_type cmd_set_30;
+
 	DSI_INFO("send fps cmd, fps = %d, last_fps = %d\n", refreshrate, panel->last_refresh_rate);
-	mutex_lock(&panel->panel_lock);
 	if (panel->last_refresh_rate == 30 && refreshrate != 30) {
 		rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_EXIT_30HZ, false);
 		if (rc) {
@@ -5807,6 +5831,7 @@ int send_refreshrate_cmd(struct dsi_panel *panel, int refreshrate)
 			goto error;
 		}
 	}
+
 	switch(refreshrate)
 	{
 		case 144:
@@ -5842,7 +5867,16 @@ int send_refreshrate_cmd(struct dsi_panel *panel, int refreshrate)
 			}
 			break;
 		case 30:
-			rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_SET_30HZ, false);
+			brightness = panel->bl_config.brightness;
+			if (brightness >= 3500)
+				cmd_set_30 = DSI_CMD_SET_AOD1;
+			else if (brightness >= 2500)
+				cmd_set_30 = DSI_CMD_SET_AOD2;
+			else
+				cmd_set_30 = DSI_CMD_SET_AOD3;
+
+			if (panel->last_refresh_rate != 30)
+				rc = dsi_panel_tx_cmd_set(panel, cmd_set_30, false);
 			if (rc) {
 				DSI_ERR("[%s] failed to send DSI_CMD_SET_30HZ cmds, rc=%d\n",
 				       panel->name, rc);
@@ -5854,13 +5888,12 @@ int send_refreshrate_cmd(struct dsi_panel *panel, int refreshrate)
 			break;
 	}
 	if (panel->last_refresh_rate == 30 && refreshrate != 30) {
-		//rc = nt_update_backlight();
+		rc = nt_update_backlight();
 		DSI_INFO("[%s] recovery brightness to %d when exit aod, rc=%d\n",
 			panel->name, panel->bl_config.brightness, rc);
 	}
 	panel->last_refresh_rate = refreshrate;
 error:
-	mutex_unlock(&panel->panel_lock);
 	return 0;
 }
 
