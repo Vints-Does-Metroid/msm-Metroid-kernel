@@ -193,3 +193,8 @@ config PINCTRL_GLYMUR
 
 endif
 
+config PINCTRL_MSM_S2IDLE_DUMP
+	bool "Qualcomm Pinctrl S2Idle Dump"
+	depends on GPIOLIB && DEBUG_FS
+	help
+	  Say yes here to enable gpio dump during s2idle.

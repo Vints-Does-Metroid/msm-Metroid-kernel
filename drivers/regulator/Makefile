@@ -30,3 +30,5 @@ obj-$(CONFIG_REGULATOR_QCOM_PM8008) += qcom-pm8008-regulator.o
 
 obj-$(CONFIG_REGULATOR_RENESAS_SLG5B) += renesas-slg5b.o
 obj-$(CONFIG_REGULATOR_WL28681) += wl28681-regulator.o
+obj-$(CONFIG_REGULATOR_AW37004) += aw37004-regulator.o
+obj-$(CONFIG_REGULATOR_SGM38120) += sgm38120-regulator.o
