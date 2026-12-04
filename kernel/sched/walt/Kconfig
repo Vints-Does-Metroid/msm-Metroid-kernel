@@ -48,6 +48,12 @@ config SCHED_CONSERVATIVE_BOOST_LPM_BIAS
 	  will not enter low power mode for a hysteresis time period,
 	  which can be configured from userspace.
 
+config NOTHING_PERFORMANCE_FEATURE_WALT
+	bool "Nothing per-task boost"
+	depends on SCHED_WALT
+	help
+	  Per-task boost set through nt_sched_per_task_boost, inherited over binder.
+
 config SCHED_WALT_NR_CPUS
 	int "Maximum number of CPUs managed by WALT"
 	range 2 32
