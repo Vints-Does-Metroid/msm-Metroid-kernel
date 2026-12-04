@@ -34,6 +34,8 @@ def register_modules(registry):
                     "drivers/dma-buf/heaps/qcom_secure_system_heap.c",
                     "drivers/dma-buf/heaps/qcom_dynamic_page_pool.c",
                     "drivers/dma-buf/heaps/qcom_dma_heap_secure_utils.c",
+            "drivers/dma-buf/heaps/qcom_dma_reserve_pool.c",
+            "drivers/dma-buf/heaps/qcom_dma_reserve_pool.h",
                     "drivers/dma-buf/heaps/qcom_dma_heap_secure_utils.h",
                 ],
             },

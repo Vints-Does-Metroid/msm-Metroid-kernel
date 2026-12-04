@@ -809,26 +809,21 @@ static int dynamic_reserve_pool_info_show(struct seq_file *s, void *v)
 DEFINE_RESERVE_POOL_PROC_RO_ATTRIBUTE(dynamic_reserve_pool_info);
 
 
-static struct shrinker reserve_pool_shrinker = {
-	.count_objects = dynamic_reserve_pool_shrink_count,
-	.scan_objects = dynamic_reserve_pool_shrink_scan,
-	.seeks = DEFAULT_SEEKS,
-	.batch = 0,
-};
-
 static int dynamic_reserve_pool_init_shrinker(void)
 {
-	int ret;
-	static bool registered;
+	static struct shrinker *reserve_pool_shrinker;
 
-	if (registered)
+	if (reserve_pool_shrinker)
 		return 0;
 
-	ret = register_shrinker(&reserve_pool_shrinker, "reserve_pool_shrinker");
-	if (ret)
-		return ret;
+	reserve_pool_shrinker = shrinker_alloc(0, "reserve_pool_shrinker");
+	if (!reserve_pool_shrinker)
+		return -ENOMEM;
 
-	registered = true;
+	reserve_pool_shrinker->count_objects = dynamic_reserve_pool_shrink_count;
+	reserve_pool_shrinker->scan_objects = dynamic_reserve_pool_shrink_scan;
+	shrinker_register(reserve_pool_shrinker);
+
 	return 0;
 }
 
