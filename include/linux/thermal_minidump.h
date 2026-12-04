@@ -29,12 +29,12 @@ struct minidump_data {
 };
 #if IS_ENABLED(CONFIG_QTI_THERMAL_MINIDUMP)
 int thermal_minidump_update_data(struct minidump_data *md,
-		char *type, int *temp);
+		const char *type, int *temp);
 struct minidump_data *thermal_minidump_register(const char *name);
 void thermal_minidump_unregister(struct minidump_data *md);
 #else
 static inline int thermal_minidump_update_data(
-		struct minidump_data *md, char *type, int *temp)
+		struct minidump_data *md, const char *type, int *temp)
 { return -ENXIO; }
 static inline struct minidump_data *thermal_minidump_register(const char *name)
 { return NULL; }

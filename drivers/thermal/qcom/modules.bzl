@@ -118,6 +118,7 @@ def register_modules(registry):
             "drivers/virt/gunyah/gh_msgq",
             "drivers/virt/gunyah/gh_dbl",
             "arch/arm64/gunyah/gh_arm_drv",
+            "drivers/thermal/qcom/thermal_minidump",
         ],
     )
 
@@ -414,5 +415,19 @@ def register_modules(registry):
         srcs = [
             # do not sort
             "drivers/thermal/qcom/regulator_aop_cdev.c",
+        ],
+    )
+
+    registry.register(
+        name = "drivers/thermal/qcom/thermal_minidump",
+        out = "thermal_minidump.ko",
+        config = "CONFIG_QTI_THERMAL_MINIDUMP",
+        srcs = [
+            # do not sort
+            "drivers/thermal/qcom/thermal_minidump.c",
+        ],
+        deps = [
+            # do not sort
+            "drivers/soc/qcom/minidump",
         ],
     )
