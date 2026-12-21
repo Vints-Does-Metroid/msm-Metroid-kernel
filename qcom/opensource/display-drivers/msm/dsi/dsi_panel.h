@@ -149,6 +149,7 @@ struct dsi_backlight_config {
 	/* current brightness value */
 	u32 brightness;
 	u32 bl_level;
+	u32 logical_bl_level;
 	u32 bl_scale;
 	u32 bl_scale_sv;
 	u32 bl_dcs_subtype;
@@ -468,4 +469,6 @@ int dsi_panel_parse_freq_step_table(struct dsi_display_mode *mode,
 
 int dsi_panel_set_lhbm_state(struct dsi_panel *panel, unsigned long fp_status);
 int send_refreshrate_cmd(struct dsi_panel *panel, int refreshrate);
+u32 dsi_panel_get_low_bl_pcc_scale(struct dsi_panel *panel,
+				   u32 override_bl_lvl, bool use_override);
 #endif /* _DSI_PANEL_H_ */

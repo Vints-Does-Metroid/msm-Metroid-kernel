@@ -738,6 +738,8 @@ struct dsi_display_mode_priv_info {
 	bool widebus_support;
 	u32 allowed_mode_switch;
 	bool disable_rsc_solver;
+	u32 low_bl_pcc_floor;
+	u32 low_bl_pcc_min_scale;
 };
 
 /**

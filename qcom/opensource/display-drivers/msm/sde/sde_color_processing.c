@@ -19,6 +19,7 @@
 #include "sde_hw_interrupts.h"
 #include "sde_core_irq.h"
 #include "dsi_panel.h"
+#include "dsi_display.h"
 #include "sde_hw_color_proc_common_v4.h"
 #include "sde_vm.h"
 #include "sde_color_proc_property_helper.h"
@@ -232,6 +233,164 @@ static int _set_dspp_vlut_feature(struct sde_hw_dspp *hw_dspp,
 	return ret;
 }
 
+#define SDE_PCC_DIM_SHIFT 15U
+#define SDE_PCC_DIM_UNIT (1U << SDE_PCC_DIM_SHIFT)
+#define SDE_PCC_CONST_MASK 0xFFFFFU
+#define SDE_PCC_COEFF_MASK 0x3FFFFU
+
+static inline u32 _sde_pcc_scale_signed(u32 raw, u32 mask, int sign_bit,
+					u32 scale)
+{
+	s64 v = sign_extend32(raw & mask, sign_bit);
+	s64 scaled;
+
+	if (!v)
+		return 0;
+
+	scaled = (v * (s64)scale + (v > 0 ? (SDE_PCC_DIM_UNIT >> 1) :
+					   -(s64)(SDE_PCC_DIM_UNIT >> 1))) /
+		 (s64)SDE_PCC_DIM_UNIT;
+	return ((u32)(s32)scaled) & mask;
+}
+
+static void _sde_pcc_scale_plane(struct drm_msm_pcc_coeff *dst,
+				 const struct drm_msm_pcc_coeff *src,
+				 u32 scale)
+{
+	dst->c = _sde_pcc_scale_signed(src->c, SDE_PCC_CONST_MASK, 19, scale);
+	dst->r = _sde_pcc_scale_signed(src->r, SDE_PCC_COEFF_MASK, 17, scale);
+	dst->g = _sde_pcc_scale_signed(src->g, SDE_PCC_COEFF_MASK, 17, scale);
+	dst->b = _sde_pcc_scale_signed(src->b, SDE_PCC_COEFF_MASK, 17, scale);
+	dst->rg = _sde_pcc_scale_signed(src->rg, SDE_PCC_COEFF_MASK, 17, scale);
+	dst->gb = _sde_pcc_scale_signed(src->gb, SDE_PCC_COEFF_MASK, 17, scale);
+	dst->rb = _sde_pcc_scale_signed(src->rb, SDE_PCC_COEFF_MASK, 17, scale);
+	dst->rgb = _sde_pcc_scale_signed(src->rgb, SDE_PCC_COEFF_MASK, 17, scale);
+}
+
+static void _sde_pcc_build_dim_cfg(struct drm_msm_pcc *dst,
+				   const struct drm_msm_pcc *src, u32 scale)
+{
+	memset(dst, 0, sizeof(*dst));
+	if (src) {
+		dst->flags = src->flags;
+		_sde_pcc_scale_plane(&dst->r, &src->r, scale);
+		_sde_pcc_scale_plane(&dst->g, &src->g, scale);
+		_sde_pcc_scale_plane(&dst->b, &src->b, scale);
+		dst->r_rr = _sde_pcc_scale_signed(src->r_rr, SDE_PCC_COEFF_MASK, 17, scale);
+		dst->r_gg = _sde_pcc_scale_signed(src->r_gg, SDE_PCC_COEFF_MASK, 17, scale);
+		dst->r_bb = _sde_pcc_scale_signed(src->r_bb, SDE_PCC_COEFF_MASK, 17, scale);
+		dst->g_rr = _sde_pcc_scale_signed(src->g_rr, SDE_PCC_COEFF_MASK, 17, scale);
+		dst->g_gg = _sde_pcc_scale_signed(src->g_gg, SDE_PCC_COEFF_MASK, 17, scale);
+		dst->g_bb = _sde_pcc_scale_signed(src->g_bb, SDE_PCC_COEFF_MASK, 17, scale);
+		dst->b_rr = _sde_pcc_scale_signed(src->b_rr, SDE_PCC_COEFF_MASK, 17, scale);
+		dst->b_gg = _sde_pcc_scale_signed(src->b_gg, SDE_PCC_COEFF_MASK, 17, scale);
+		dst->b_bb = _sde_pcc_scale_signed(src->b_bb, SDE_PCC_COEFF_MASK, 17, scale);
+	} else {
+		dst->r.r = scale & SDE_PCC_COEFF_MASK;
+		dst->g.g = scale & SDE_PCC_COEFF_MASK;
+		dst->b.b = scale & SDE_PCC_COEFF_MASK;
+	}
+}
+
+static void _sde_cp_crtc_sync_pcc_dim(struct drm_crtc *crtc,
+				      struct sde_crtc *sde_crtc)
+{
+	struct drm_connector_list_iter conn_iter;
+	struct drm_connector *conn;
+	struct sde_cp_node *prop_node, *pcc_node = NULL;
+	bool gc_enabled = false;
+	u32 scale = SDE_PCC_DIM_UNIT;
+	u32 eff_scale = 0;
+
+	drm_connector_list_iter_begin(crtc->dev, &conn_iter);
+	drm_for_each_connector_iter(conn, &conn_iter) {
+		struct sde_connector *sde_conn;
+		struct sde_connector_state *c_state;
+		struct dsi_display *display;
+		u32 lp_mode, bl_lvl = 0;
+		bool use_override = false;
+
+		if (!conn->state || conn->state->crtc != crtc)
+			continue;
+		if (conn->connector_type != DRM_MODE_CONNECTOR_DSI)
+			continue;
+
+		sde_conn = to_sde_connector(conn);
+		c_state = to_sde_connector_state(conn->state);
+		display = _sde_connector_get_display(sde_conn);
+		if (!display || !display->panel)
+			break;
+
+		lp_mode = sde_connector_get_property(conn->state,
+						     CONNECTOR_PROP_LP);
+		if (lp_mode != SDE_MODE_DPMS_ON)
+			break;
+
+		mutex_lock(&sde_conn->property_info.property_lock);
+		if (msm_property_is_dirty(&sde_conn->property_info,
+					  &c_state->property_state,
+					  CONNECTOR_PROP_BRIGHTNESS)) {
+			u32 b_lvl = sde_connector_get_property(conn->state,
+						CONNECTOR_PROP_BRIGHTNESS);
+			struct dsi_backlight_config *bl =
+				&display->panel->bl_config;
+
+			if (b_lvl > bl->brightness_max_level)
+				b_lvl = bl->brightness_max_level;
+			if (b_lvl > sde_conn->thermal_max_brightness)
+				b_lvl = sde_conn->thermal_max_brightness;
+			if (b_lvl && bl->brightness_max_level) {
+				bl_lvl = mult_frac(b_lvl, bl->bl_max_level,
+						   bl->brightness_max_level);
+				if (!bl_lvl)
+					bl_lvl = 1;
+				if (bl_lvl < bl->bl_min_level)
+					bl_lvl = bl->bl_min_level;
+			}
+			use_override = true;
+		}
+		mutex_unlock(&sde_conn->property_info.property_lock);
+
+		scale = dsi_panel_get_low_bl_pcc_scale(display->panel,
+						       bl_lvl, use_override);
+		break;
+	}
+	drm_connector_list_iter_end(&conn_iter);
+
+	list_for_each_entry(prop_node, &sde_crtc->cp_feature_list, cp_feature_list) {
+		if (prop_node->feature == SDE_CP_CRTC_DSPP_PCC) {
+			pcc_node = prop_node;
+		} else if (prop_node->feature == SDE_CP_CRTC_DSPP_GC) {
+			struct drm_property_blob *blob = prop_node->blob_ptr;
+
+			if (blob && blob->data &&
+			    blob->length == sizeof(struct drm_msm_pgc_lut))
+				gc_enabled = true;
+		}
+	}
+
+	if (scale < SDE_PCC_DIM_UNIT) {
+		/*
+		 * In Native mode (GC disabled) PCC runs in gamma space rather
+		 * than linear light, so convert linear scale -> ~sqrt(scale).
+		 */
+		eff_scale = gc_enabled ? scale :
+			    int_sqrt((unsigned long)scale << SDE_PCC_DIM_SHIFT);
+		if (eff_scale >= SDE_PCC_DIM_UNIT)
+			eff_scale = 0;
+	}
+
+	if (eff_scale == sde_crtc->pcc_dim_scale)
+		return;
+
+	sde_crtc->pcc_dim_scale = eff_scale;
+
+	if (pcc_node && list_empty(&pcc_node->cp_dirty_list)) {
+		list_del_init(&pcc_node->cp_active_list);
+		list_add_tail(&pcc_node->cp_dirty_list, &sde_crtc->cp_dirty_list);
+	}
+}
+
 static int _set_dspp_pcc_feature(struct sde_hw_dspp *hw_dspp,
 				struct sde_hw_cp_cfg *hw_cfg,
 				struct sde_crtc *hw_crtc)
@@ -239,9 +398,26 @@ static int _set_dspp_pcc_feature(struct sde_hw_dspp *hw_dspp,
 	int ret = 0;
 
 	if (!hw_dspp || !hw_dspp->ops.setup_pcc)
-		ret = -EINVAL;
-	else
+		return -EINVAL;
+
+	if (hw_crtc && hw_crtc->pcc_dim_scale &&
+	    hw_crtc->pcc_dim_scale < SDE_PCC_DIM_UNIT) {
+		struct sde_hw_cp_cfg mod_cfg = *hw_cfg;
+		const struct drm_msm_pcc *src = NULL;
+
+		if (hw_cfg->payload && hw_cfg->len == sizeof(*src))
+			src = hw_cfg->payload;
+
+		if (!hw_cfg->dspp[0] || hw_dspp == hw_cfg->dspp[0])
+			_sde_pcc_build_dim_cfg(&hw_crtc->pcc_dim_cfg, src,
+					       hw_crtc->pcc_dim_scale);
+
+		mod_cfg.payload = &hw_crtc->pcc_dim_cfg;
+		mod_cfg.len = sizeof(hw_crtc->pcc_dim_cfg);
+		hw_dspp->ops.setup_pcc(hw_dspp, &mod_cfg);
+	} else {
 		hw_dspp->ops.setup_pcc(hw_dspp, hw_cfg);
+	}
 	return ret;
 }
 
@@ -1412,6 +1588,7 @@ void sde_cp_crtc_init(struct drm_crtc *crtc)
 	INIT_LIST_HEAD(&sde_crtc->ltm_buf_free);
 	INIT_LIST_HEAD(&sde_crtc->ltm_buf_busy);
 	sde_crtc->disable_pending_cp = false;
+	sde_crtc->pcc_dim_scale = 0;
 	sde_cp_crtc_disable(crtc);
 	sde_crtc->ai_scaler_res.enabled = false;
 	sde_crtc->ai_scaler_res.src_w = 0;
@@ -2185,6 +2362,7 @@ void sde_cp_crtc_apply_properties(struct drm_crtc *crtc)
 
 	disable_pending_cp = sde_crtc->disable_pending_cp;
 	sde_crtc->disable_pending_cp = false;
+	_sde_cp_crtc_sync_pcc_dim(crtc, sde_crtc);
 	if (list_empty(&sde_crtc->cp_dirty_list) &&
 			list_empty(&sde_crtc->ad_dirty) &&
 			list_empty(&sde_crtc->ad_active) &&
@@ -2694,6 +2872,8 @@ void sde_cp_crtc_destroy_properties(struct drm_crtc *crtc)
 	if (sde_crtc->hist_blob)
 		drm_property_blob_put(sde_crtc->hist_blob);
 
+	sde_crtc->pcc_dim_scale = 0;
+
 	for (i = 0; i < sde_crtc->ltm_buffer_cnt; i++) {
 		if (sde_crtc->ltm_buffers[i]) {
 			msm_gem_put_vaddr(sde_crtc->ltm_buffers[i]->gem);
@@ -2770,6 +2950,10 @@ void sde_cp_crtc_suspend(struct drm_crtc *crtc)
 	}
 
 	sde_cp_crtc_mark_features_dirty(crtc);
+
+	mutex_lock(&sde_crtc->crtc_cp_lock);
+	sde_crtc->pcc_dim_scale = 0;
+	mutex_unlock(&sde_crtc->crtc_cp_lock);
 
 	spin_lock_irqsave(&sde_crtc->ltm_lock, irq_flags);
 	sde_crtc->ltm_hist_en = false;

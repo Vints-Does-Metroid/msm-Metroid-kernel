@@ -680,9 +680,120 @@ error:
 	return rc;
 }
 
+#define DSI_LOW_BL_PCC_UNIT 32768U /* S2.15 fixed point: 1.0 = 0x8000 */
+
+static int low_bl_pcc_floor_override = -1;
+module_param(low_bl_pcc_floor_override, int, 0644);
+MODULE_PARM_DESC(low_bl_pcc_floor_override,
+	"Override 120Hz low-BL hardware DBV floor (-1 = DT default, 0 = disable)");
+
+static int low_bl_pcc_min_scale_override = -1;
+module_param(low_bl_pcc_min_scale_override, int, 0644);
+MODULE_PARM_DESC(low_bl_pcc_min_scale_override,
+	"Override 120Hz low-BL PCC min linear scale in Q15 (-1 = DT default)");
+
+static u32 dsi_panel_get_effective_bl_floor(struct dsi_panel *panel,
+					    u32 *min_scale_out)
+{
+	struct dsi_display_mode *mode;
+	struct dsi_display_mode_priv_info *priv;
+	u32 floor, min_scale;
+
+	if (min_scale_out)
+		*min_scale_out = DSI_LOW_BL_PCC_UNIT;
+
+	if (!panel)
+		return 0;
+
+	mode = READ_ONCE(panel->cur_mode);
+	if (!mode || !mode->priv_info)
+		return 0;
+
+	priv = mode->priv_info;
+	floor = priv->low_bl_pcc_floor;
+	min_scale = priv->low_bl_pcc_min_scale;
+
+	if (low_bl_pcc_floor_override >= 0)
+		floor = min_t(u32, low_bl_pcc_floor_override,
+			      panel->bl_config.bl_max_level);
+	if (low_bl_pcc_min_scale_override > 0)
+		min_scale = clamp_t(u32, low_bl_pcc_min_scale_override,
+				    1U, DSI_LOW_BL_PCC_UNIT);
+
+	if (!floor || !min_scale || min_scale >= DSI_LOW_BL_PCC_UNIT)
+		return 0;
+
+	if (floor > panel->bl_config.bl_max_level)
+		floor = panel->bl_config.bl_max_level;
+
+	if (min_scale_out)
+		*min_scale_out = min_scale;
+
+	return floor;
+}
+
+static u32 dsi_panel_apply_low_bl_floor(struct dsi_panel *panel, u32 bl_lvl,
+					bool ignore_power_mode)
+{
+	u32 floor;
+
+	if (!bl_lvl)
+		return 0;
+
+	if (!ignore_power_mode &&
+	    READ_ONCE(panel->power_mode) != SDE_MODE_DPMS_ON)
+		return bl_lvl;
+
+	floor = dsi_panel_get_effective_bl_floor(panel, NULL);
+	if (floor && bl_lvl < floor)
+		return floor;
+
+	return bl_lvl;
+}
+
+u32 dsi_panel_get_low_bl_pcc_scale(struct dsi_panel *panel,
+				   u32 override_bl_lvl, bool use_override)
+{
+	u32 floor, min_scale, bl_lvl, base_min;
+
+	if (!panel || !READ_ONCE(panel->panel_initialized))
+		return DSI_LOW_BL_PCC_UNIT;
+
+	if (READ_ONCE(panel->power_mode) != SDE_MODE_DPMS_ON)
+		return DSI_LOW_BL_PCC_UNIT;
+
+	floor = dsi_panel_get_effective_bl_floor(panel, &min_scale);
+	if (!floor)
+		return DSI_LOW_BL_PCC_UNIT;
+
+	bl_lvl = use_override ? override_bl_lvl :
+		 READ_ONCE(panel->bl_config.logical_bl_level);
+	if (!bl_lvl || bl_lvl >= floor)
+		return DSI_LOW_BL_PCC_UNIT;
+
+	base_min = panel->bl_config.bl_min_level;
+	if (bl_lvl <= base_min || floor <= base_min)
+		return min_scale;
+
+	/*
+	 * Match the calibrated display nit curve from base_min -> floor via
+	 * (t + t^2) / 2 so 120Hz matches 60/90Hz luminance across the ramp.
+	 */
+	{
+		u64 span = floor - base_min;
+		u64 x = bl_lvl - base_min;
+		u64 num = (u64)(DSI_LOW_BL_PCC_UNIT - min_scale) * x * (span + x);
+		u64 den = 2ULL * span * span;
+		u32 scale = min_scale + (u32)div64_u64(num + (den >> 1), den);
+
+		return min_t(u32, scale, DSI_LOW_BL_PCC_UNIT);
+	}
+}
+
 int dsi_panel_set_backlight(struct dsi_panel *panel, u32 bl_lvl)
 {
 	int rc = 0;
+	u32 hw_bl_lvl;
 	struct dsi_backlight_config *bl = &panel->bl_config;
 
 	if (panel->host_config.ext_bridge_mode)
@@ -699,23 +810,28 @@ int dsi_panel_set_backlight(struct dsi_panel *panel, u32 bl_lvl)
 		DSI_INFO("recovery brightness  %d to aod_level %d\n",
 			panel->bl_config.brightness, bl_lvl);
 	}
-	DSI_DEBUG("backlight type:%d lvl:%d\n", bl->type, bl_lvl);
+	hw_bl_lvl = dsi_panel_apply_low_bl_floor(panel, bl_lvl, false);
+	DSI_DEBUG("backlight type:%d lvl:%d hw_lvl:%d\n", bl->type, bl_lvl,
+		  hw_bl_lvl);
 	switch (bl->type) {
 	case DSI_BACKLIGHT_WLED:
-		rc = backlight_device_set_brightness(bl->raw_bd, bl_lvl);
+		rc = backlight_device_set_brightness(bl->raw_bd, hw_bl_lvl);
 		break;
 	case DSI_BACKLIGHT_DCS:
-		rc = dsi_panel_update_backlight(panel, bl_lvl);
+		rc = dsi_panel_update_backlight(panel, hw_bl_lvl);
 		break;
 	case DSI_BACKLIGHT_EXTERNAL:
 		break;
 	case DSI_BACKLIGHT_PWM:
-		rc = dsi_panel_update_pwm_backlight(panel, bl_lvl);
+		rc = dsi_panel_update_pwm_backlight(panel, hw_bl_lvl);
 		break;
 	default:
 		DSI_ERR("Backlight type(%d) not supported\n", bl->type);
 		rc = -ENOTSUPP;
 	}
+
+	if (!rc)
+		WRITE_ONCE(bl->logical_bl_level, bl_lvl);
 
 	return rc;
 }
@@ -1037,6 +1153,20 @@ static int dsi_panel_parse_timing(struct dsi_mode_info *mode,
 	rc = utils->read_u32(utils->data, "qcom,dsi-mode-te-width-us", &mode->te_pulse_width_us);
 	if (rc) {
 		DSI_DEBUG("mode te-width not defined in timing node\n");
+		rc = 0;
+	}
+
+	rc = utils->read_u32(utils->data, "qcom,mdss-dsi-low-bl-pcc-floor",
+				&priv_info->low_bl_pcc_floor);
+	if (rc) {
+		priv_info->low_bl_pcc_floor = 0;
+		rc = 0;
+	}
+
+	rc = utils->read_u32(utils->data, "qcom,mdss-dsi-low-bl-pcc-min-scale",
+				&priv_info->low_bl_pcc_min_scale);
+	if (rc) {
+		priv_info->low_bl_pcc_min_scale = 0;
 		rc = 0;
 	}
 
@@ -5235,7 +5365,10 @@ int dsi_panel_set_nolp(struct dsi_panel *panel)
 		dsi_pwr_panel_regulator_mode_set(&panel->power_info,
 			"ibb", REGULATOR_MODE_NORMAL);
 	brightness = panel->bl_config.brightness;
-	rc = dsi_panel_update_backlight(panel, brightness);
+	rc = dsi_panel_update_backlight(panel,
+			dsi_panel_apply_low_bl_floor(panel, brightness, true));
+	if (!rc)
+		WRITE_ONCE(panel->bl_config.logical_bl_level, brightness);
 	DSI_INFO("[%s] recovery aod_level to normal %d, rc=%d\n",
 		panel->name, panel->bl_config.brightness, rc);
 	rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_SET_NOLP, false);
@@ -5623,6 +5756,19 @@ int dsi_panel_switch(struct dsi_panel *panel)
 	if (rc)
 		DSI_ERR("[%s] failed to send DSI_CMD_SET_TIMING_SWITCH cmds, rc=%d\n",
 		       panel->name, rc);
+	else if (panel->panel_initialized &&
+		 panel->power_mode == SDE_MODE_DPMS_ON &&
+		 panel->bl_config.type == DSI_BACKLIGHT_DCS) {
+		u32 logical_bl = READ_ONCE(panel->bl_config.logical_bl_level);
+
+		if (logical_bl) {
+			u32 hw_bl = dsi_panel_apply_low_bl_floor(panel,
+								 logical_bl,
+								 false);
+
+			dsi_panel_update_backlight(panel, hw_bl);
+		}
+	}
 
 	mutex_unlock(&panel->panel_lock);
 	return rc;
@@ -5844,6 +5990,7 @@ int dsi_panel_disable(struct dsi_panel *panel)
 	panel->panel_initialized = false;
 	panel->power_mode = SDE_MODE_DPMS_OFF;
 	panel->lhbm_state = false;
+	WRITE_ONCE(panel->bl_config.logical_bl_level, 0);
 
 	mutex_unlock(&panel->panel_lock);
 	return rc;

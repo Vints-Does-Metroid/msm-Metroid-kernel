@@ -428,6 +428,8 @@ struct sde_crtc {
 	struct list_head ad_dirty;
 	struct list_head ad_active;
 	struct list_head user_event_list;
+	struct drm_msm_pcc pcc_dim_cfg;
+	u32 pcc_dim_scale;
 
 	struct mutex crtc_lock;
 	struct mutex crtc_cp_lock;
