@@ -313,6 +313,8 @@ struct fts_ts_data {
     void *notifier_cookie;
 
     int single_tap_pressed;
+    int single_tap_x;
+    int single_tap_y;
 };
 
 enum _FTS_BUS_TYPE {

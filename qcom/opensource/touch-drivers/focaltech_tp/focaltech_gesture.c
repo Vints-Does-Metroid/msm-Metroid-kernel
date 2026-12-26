@@ -199,11 +199,15 @@ static ssize_t fts_gesture_single_tap_pressed_show(
     int point_x = 0;
     int point_y = 0;
     struct fts_ts_data *ts_data = dev_get_drvdata(dev);
-    struct fts_gesture_st *gesture = &fts_gesture_data;
 
     mutex_lock(&ts_data->input_dev->mutex);
-    point_x = gesture->coordinate_x[0]/16;
-    point_y = gesture->coordinate_y[0]/16;
+    if (ts_data->single_tap_pressed) {
+        point_x = ts_data->single_tap_x;
+        point_y = ts_data->single_tap_y;
+        ts_data->single_tap_pressed = 0;
+        ts_data->single_tap_x = 0;
+        ts_data->single_tap_y = 0;
+    }
     mutex_unlock(&ts_data->input_dev->mutex);
 
     return sprintf(buf, "%d,%d\n", point_x, point_y);
@@ -448,6 +452,11 @@ int fts_gesture_readdata(struct fts_ts_data *ts_data, u8 *touch_buf)
         gesture->coordinate_y[i] = (u16)(((buf[2 + index]) << 8)
                                          + buf[3 + index]);
     }
+    if (gesture->gesture_id == GESTURE_SINGLECLICK) {
+        ts_data->single_tap_pressed = 1;
+        ts_data->single_tap_x = gesture->coordinate_x[0] / 16;
+        ts_data->single_tap_y = gesture->coordinate_y[0] / 16;
+    }
     mutex_unlock(&ts_data->input_dev->mutex);
 
     /* report gesture to OS */
@@ -481,6 +490,12 @@ int fts_gesture_suspend(struct fts_ts_data *ts_data)
 
     FTS_FUNC_ENTER();
 
+    mutex_lock(&ts_data->input_dev->mutex);
+    ts_data->single_tap_pressed = 0;
+    ts_data->single_tap_x = 0;
+    ts_data->single_tap_y = 0;
+    mutex_unlock(&ts_data->input_dev->mutex);
+
     for (i = 0; i < FTS_MAX_RETRIES_WRITEREG; i++) {
         fts_write_reg(0xD1, 0x80);
         //fts_write_reg(0xD2, 0xFF);
@@ -510,6 +525,13 @@ int fts_gesture_resume(struct fts_ts_data *ts_data)
     u8 state = 0xFF;
 
     FTS_FUNC_ENTER();
+
+    mutex_lock(&ts_data->input_dev->mutex);
+    ts_data->single_tap_pressed = 0;
+    ts_data->single_tap_x = 0;
+    ts_data->single_tap_y = 0;
+    mutex_unlock(&ts_data->input_dev->mutex);
+
     for (i = 0; i < FTS_MAX_RETRIES_WRITEREG; i++) {
         fts_write_reg(FTS_REG_GESTURE_EN, DISABLE);
         fts_msleep(1);
@@ -573,6 +595,9 @@ int fts_gesture_init(struct fts_ts_data *ts_data)
     ts_data->gesture_bmode = GESTURE_BM_REG;
     ts_data->gesture_support = DISABLE;
     ts_data->fod_mode = DISABLE;
+    ts_data->single_tap_pressed = 0;
+    ts_data->single_tap_x = 0;
+    ts_data->single_tap_y = 0;
 
     if (ts_data->bus_type == BUS_TYPE_SPI) {
         if ((ts_data->ic_info.ids.type <= 0x25)
