@@ -6,6 +6,7 @@
 
 #include <dt-bindings/power/qcom-rpmpd.h>
 #include <linux/clk.h>
+#include <linux/vmalloc.h>
 #include <linux/component.h>
 #include <linux/delay.h>
 #include <linux/dma-map-ops.h>
@@ -3406,10 +3407,9 @@ static int gen7_gmu_probe_dev(struct platform_device *pdev)
 	return component_add(&pdev->dev, &gen7_gmu_component_ops);
 }
 
-static int gen7_gmu_remove_dev(struct platform_device *pdev)
+static void gen7_gmu_remove_dev(struct platform_device *pdev)
 {
 	component_del(&pdev->dev, &gen7_gmu_component_ops);
-	return 0;
 }
 
 static const struct of_device_id gen7_gmu_match_table[] = {
@@ -3419,7 +3419,7 @@ static const struct of_device_id gen7_gmu_match_table[] = {
 
 struct platform_driver gen7_gmu_driver = {
 	.probe = gen7_gmu_probe_dev,
-	.remove = gen7_gmu_remove_dev,
+	.remove_new = gen7_gmu_remove_dev,
 	.driver = {
 		.name = "adreno-gen7-gmu",
 		.of_match_table = gen7_gmu_match_table,
