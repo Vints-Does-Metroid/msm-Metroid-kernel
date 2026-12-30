@@ -218,14 +218,14 @@ error_return:
 	return ret;
 }
 
-static int cdsp_loader_remove(struct platform_device *pdev)
+static void cdsp_loader_remove(struct platform_device *pdev)
 {
 	struct cdsp_loader_private *priv = NULL;
 
 	priv = platform_get_drvdata(pdev);
 
 	if (!priv)
-		return 0;
+		return;
 
 	if (priv->pil_h) {
 		rproc_shutdown(priv->pil_h);
@@ -238,8 +238,6 @@ static int cdsp_loader_remove(struct platform_device *pdev)
 		kobject_del(priv->boot_cdsp_obj);
 		priv->boot_cdsp_obj = NULL;
 	}
-
-	return 0;
 }
 
 static int cdsp_loader_probe(struct platform_device *pdev)
@@ -285,7 +283,7 @@ static struct platform_driver cdsp_loader_driver = {
 		.of_match_table = cdsp_loader_dt_match,
 	},
 	.probe = cdsp_loader_probe,
-	.remove = cdsp_loader_remove,
+	.remove_new = cdsp_loader_remove,
 };
 
 static int __init cdsp_loader_init(void)
