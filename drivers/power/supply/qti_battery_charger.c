@@ -45,6 +45,8 @@
 #define NT_GLINK_ABNORMAL_MAX_TIMES	30
 
 #define DEV_CHEMISTRY_09   0x90
+#define NT_AGED_CYCLE_COUNT	400
+#define NT_AGED_SHUTDOWN_MV	3000
 #define DEV_CHEMISTRY_09A  0x91
 
 #define SHUTDOWN_THRESHOLD_09_MV   2900
@@ -213,6 +215,7 @@ enum battery_property_id {
 	BATT_ID,
 	BATT_UI_SOC,
 	BATT_CHEMISTRY,
+	BATT_NT_CYCLECOUNT,
 #endif
 	BATT_PROP_MAX,
 };
@@ -440,6 +443,7 @@ struct battery_chg_dev {
 	struct delayed_work 	nt_update_status_work;
 	struct wakeup_source *chg_wake;
 	int nt_abnormal_status_val;
+	u32 nt_cyclecount;
 	int notify_usbtemp_flag;
 	int notify_usbinovp_flag;
 	int notify_usbtemp_count;
@@ -2293,6 +2297,58 @@ exit:
 	buf_tmp = NULL;
 	return buflen;
 }
+
+static int nt_cyclecount_show(struct seq_file *m, void *v)
+{
+	struct battery_chg_dev *bcdev = m->private;
+
+	seq_printf(m, "%u\n", bcdev->nt_cyclecount);
+	return 0;
+}
+
+static int nt_cyclecount_open(struct inode *inode, struct file *file)
+{
+	return single_open(file, nt_cyclecount_show, pde_data(inode));
+}
+
+/* Aged chemistry 09 cells have to report empty at a higher voltage */
+static void update_shutdown_by_cyclecount(struct battery_chg_dev *bcdev)
+{
+	struct psy_state *pst = &bcdev->psy_list[PSY_TYPE_BATTERY];
+
+	if (pst->prop[BATT_CHEMISTRY] != DEV_CHEMISTRY_09 ||
+	    bcdev->nt_cyclecount <= NT_AGED_CYCLE_COUNT ||
+	    bcdev->low_power_off_soc0_vbat == NT_AGED_SHUTDOWN_MV)
+		return;
+
+	bcdev->low_power_off_soc0_vbat = NT_AGED_SHUTDOWN_MV;
+	pr_info("Update shutdown voltage to %dmV for chemistry 09, cycle count = %u\n",
+		bcdev->low_power_off_soc0_vbat, bcdev->nt_cyclecount);
+}
+
+static ssize_t nt_cyclecount_write(struct file *file, const char __user *buff,
+				   size_t count, loff_t *ppos)
+{
+	struct battery_chg_dev *bcdev = pde_data(file_inode(file));
+	u32 val;
+	int rc;
+
+	rc = kstrtou32_from_user(buff, count, 0, &val);
+	if (rc)
+		return rc;
+
+	if (val != bcdev->nt_cyclecount) {
+		rc = write_property_id(bcdev, &bcdev->psy_list[PSY_TYPE_BATTERY],
+				       BATT_NT_CYCLECOUNT, val);
+		if (rc < 0)
+			return rc;
+		bcdev->nt_cyclecount = val;
+	}
+	update_shutdown_by_cyclecount(bcdev);
+
+	return count;
+}
+
 static int voltage_adc_show(struct seq_file *m, void *v)
 {
 	struct battery_chg_dev *bcdev = m->private;
@@ -3008,6 +3064,12 @@ const struct nt_proc entries[] = {
 	                  .proc_lseek = seq_lseek,
 	                  .proc_release = single_release,
 	                  .proc_write = nt_fake_soc_write,}
+	},
+	{"nt_cyclecount",{.proc_open = nt_cyclecount_open,
+	                  .proc_read = seq_read,
+	                  .proc_lseek = seq_lseek,
+	                  .proc_release = single_release,
+	                  .proc_write = nt_cyclecount_write,}
 	},
 	{"nt_fake_cycle",{.proc_open = nt_fake_cyclecount_open,
 	                  .proc_read = seq_read,
