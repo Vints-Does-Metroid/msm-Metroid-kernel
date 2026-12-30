@@ -243,8 +243,8 @@ static int smem_probe(struct platform_device *pdev) {
 	return 0;
 }
 
-static int smem_remove(struct platform_device *pdev) {
-	return 0;
+static void smem_remove(struct platform_device *pdev)
+{
 }
 
 int smem_mailbox_start(int id, smem_mailbox_urgent_cb urgent_cb) {
@@ -565,7 +565,7 @@ MODULE_DEVICE_TABLE(of, qcm_smem_match);
 
 static struct platform_driver qcom_smem_driver = {
 	.probe = smem_probe,
-	.remove = smem_remove,
+	.remove_new = smem_remove,
 	.driver = {
 		.name = DEVICE_NAME,
 		.of_match_table = qcm_smem_match,
