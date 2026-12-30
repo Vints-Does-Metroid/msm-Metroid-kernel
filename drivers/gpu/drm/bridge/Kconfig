@@ -13,6 +13,10 @@ config DRM_LT9611UXC
          HDMI signals
          please say Y if you have such hardware.
 
+# The common kernel only lets other drivers select it
+config DRM_DISPLAY_DP_AUX_BUS
+       tristate "DisplayPort AUX bus support"
+
 config DRM_AUX_BRIDGE
        tristate
        depends on DRM_BRIDGE && OF
