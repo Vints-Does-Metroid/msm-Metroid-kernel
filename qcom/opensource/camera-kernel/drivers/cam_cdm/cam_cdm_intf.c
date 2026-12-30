@@ -801,15 +801,14 @@ static int cam_cdm_intf_probe(struct platform_device *pdev)
 	return rc;
 }
 
-static int cam_cdm_intf_remove(struct platform_device *pdev)
+static void cam_cdm_intf_remove(struct platform_device *pdev)
 {
 	component_del(&pdev->dev, &cam_cdm_intf_component_ops);
-	return 0;
 }
 
 struct platform_driver cam_cdm_intf_driver = {
 	.probe = cam_cdm_intf_probe,
-	.remove = cam_cdm_intf_remove,
+	.remove_new = cam_cdm_intf_remove,
 	.driver = {
 		.name = "msm_cam_cdm_intf",
 		.owner = THIS_MODULE,

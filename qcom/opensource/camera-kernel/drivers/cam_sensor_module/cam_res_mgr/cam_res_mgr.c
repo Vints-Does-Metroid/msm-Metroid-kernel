@@ -969,10 +969,9 @@ static int cam_res_mgr_probe(struct platform_device *pdev)
 	return rc;
 }
 
-static int cam_res_mgr_remove(struct platform_device *pdev)
+static void cam_res_mgr_remove(struct platform_device *pdev)
 {
 	component_del(&pdev->dev, &cam_res_mgr_component_ops);
-	return 0;
 }
 
 static const struct of_device_id cam_res_mgr_dt_match[] = {
@@ -983,7 +982,7 @@ MODULE_DEVICE_TABLE(of, cam_res_mgr_dt_match);
 
 struct platform_driver cam_res_mgr_driver = {
 	.probe = cam_res_mgr_probe,
-	.remove = cam_res_mgr_remove,
+	.remove_new = cam_res_mgr_remove,
 	.driver = {
 		.name = "cam_res_mgr",
 		.owner = THIS_MODULE,

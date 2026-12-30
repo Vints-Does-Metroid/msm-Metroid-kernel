@@ -27,7 +27,7 @@ MODULE_DEVICE_TABLE(of, cam_csid_ppi100_dt_match);
 
 struct platform_driver cam_csid_ppi100_driver = {
 	.probe  = cam_csid_ppi_probe,
-	.remove = cam_csid_ppi_remove,
+	.remove_new = cam_csid_ppi_remove,
 	.driver = {
 		.name = CAM_PPI_DRV_NAME,
 		.of_match_table = cam_csid_ppi100_dt_match,

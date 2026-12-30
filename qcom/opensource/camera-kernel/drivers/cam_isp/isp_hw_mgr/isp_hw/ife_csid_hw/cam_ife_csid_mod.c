@@ -264,7 +264,7 @@ MODULE_DEVICE_TABLE(of, cam_ife_csid_dt_match);
 
 struct platform_driver cam_ife_csid_driver = {
 	.probe = cam_ife_csid_probe,
-	.remove = cam_ife_csid_remove,
+	.remove_new = cam_ife_csid_remove,
 	.driver = {
 		.name = CAM_CSID_DRV_NAME,
 		.owner = THIS_MODULE,

@@ -527,10 +527,9 @@ static int32_t cam_ois_platform_driver_probe(
 	return rc;
 }
 
-static int cam_ois_platform_driver_remove(struct platform_device *pdev)
+static void cam_ois_platform_driver_remove(struct platform_device *pdev)
 {
 	component_del(&pdev->dev, &cam_ois_component_ops);
-	return 0;
 }
 
 static const struct of_device_id cam_ois_dt_match[] = {
@@ -553,7 +552,7 @@ struct platform_driver cam_ois_platform_driver = {
 		.of_match_table = cam_ois_dt_match,
 	},
 	.probe = cam_ois_platform_driver_probe,
-	.remove = cam_ois_platform_driver_remove,
+	.remove_new = cam_ois_platform_driver_remove,
 };
 static const struct i2c_device_id cam_ois_i2c_id[] = {
 	{ OIS_DRIVER_I2C, (kernel_ulong_t)NULL},

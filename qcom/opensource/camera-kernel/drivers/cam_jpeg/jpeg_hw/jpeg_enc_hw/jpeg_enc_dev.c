@@ -230,10 +230,9 @@ const static struct component_ops cam_jpeg_enc_component_ops = {
 	.unbind = cam_jpeg_enc_component_unbind,
 };
 
-static int cam_jpeg_enc_remove(struct platform_device *pdev)
+static void cam_jpeg_enc_remove(struct platform_device *pdev)
 {
 	component_del(&pdev->dev, &cam_jpeg_enc_component_ops);
-	return 0;
 }
 
 static int cam_jpeg_enc_probe(struct platform_device *pdev)
@@ -275,7 +274,7 @@ MODULE_DEVICE_TABLE(of, cam_jpeg_enc_dt_match);
 
 struct platform_driver cam_jpeg_enc_driver = {
 	.probe = cam_jpeg_enc_probe,
-	.remove = cam_jpeg_enc_remove,
+	.remove_new = cam_jpeg_enc_remove,
 	.driver = {
 		.name = "cam-jpeg-enc",
 		.owner = THIS_MODULE,

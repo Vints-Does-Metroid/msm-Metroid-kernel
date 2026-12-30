@@ -354,10 +354,9 @@ const static struct component_ops cam_isp_dev_component_ops = {
 	.unbind = cam_isp_dev_component_unbind,
 };
 
-static int cam_isp_dev_remove(struct platform_device *pdev)
+static void cam_isp_dev_remove(struct platform_device *pdev)
 {
 	component_del(&pdev->dev, &cam_isp_dev_component_ops);
-	return 0;
 }
 
 static int cam_isp_dev_probe(struct platform_device *pdev)
@@ -374,7 +373,7 @@ static int cam_isp_dev_probe(struct platform_device *pdev)
 
 struct platform_driver isp_driver = {
 	.probe = cam_isp_dev_probe,
-	.remove = cam_isp_dev_remove,
+	.remove_new = cam_isp_dev_remove,
 	.driver = {
 		.name = "cam_isp",
 		.owner = THIS_MODULE,

@@ -234,7 +234,7 @@ MODULE_DEVICE_TABLE(of, cam_vfe_dt_match);
 
 struct platform_driver cam_vfe_driver = {
 	.probe = cam_vfe_probe,
-	.remove = cam_vfe_remove,
+	.remove_new = cam_vfe_remove,
 	.driver = {
 		.name = "cam_vfe",
 		.owner = THIS_MODULE,

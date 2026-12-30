@@ -245,10 +245,9 @@ int cam_ofe_probe(struct platform_device *pdev)
 	return rc;
 }
 
-static int cam_ofe_remove(struct platform_device *pdev)
+static void cam_ofe_remove(struct platform_device *pdev)
 {
 	component_del(&pdev->dev, &cam_ofe_component_ops);
-	return 0;
 }
 
 static const struct of_device_id cam_ofe_dt_match[] = {
@@ -262,7 +261,7 @@ MODULE_DEVICE_TABLE(of, cam_ofe_dt_match);
 
 struct platform_driver cam_ofe_driver = {
 	.probe = cam_ofe_probe,
-	.remove = cam_ofe_remove,
+	.remove_new = cam_ofe_remove,
 	.driver = {
 		.name = "cam-ofe",
 		.owner = THIS_MODULE,

@@ -215,10 +215,9 @@ const static struct component_ops cam_custom_component_ops = {
 	.unbind = cam_custom_component_unbind,
 };
 
-static int cam_custom_dev_remove(struct platform_device *pdev)
+static void cam_custom_dev_remove(struct platform_device *pdev)
 {
 	component_del(&pdev->dev, &cam_custom_component_ops);
-	return 0;
 }
 
 static int cam_custom_dev_probe(struct platform_device *pdev)
@@ -237,7 +236,7 @@ static int cam_custom_dev_probe(struct platform_device *pdev)
 
 struct platform_driver custom_driver = {
 	.probe = cam_custom_dev_probe,
-	.remove = cam_custom_dev_remove,
+	.remove_new = cam_custom_dev_remove,
 	.driver = {
 		.name = "cam_custom",
 		.of_match_table = cam_custom_dt_match,

@@ -29,7 +29,7 @@ MODULE_DEVICE_TABLE(of, cam_tfe_csid_dt_match);
 
 struct platform_driver cam_tfe_csid_driver = {
 	.probe = cam_tfe_csid_probe,
-	.remove = cam_tfe_csid_remove,
+	.remove_new = cam_tfe_csid_remove,
 	.driver = {
 		.name = CAM_TFE_CSID_DRV_NAME,
 		.of_match_table = cam_tfe_csid_dt_match,

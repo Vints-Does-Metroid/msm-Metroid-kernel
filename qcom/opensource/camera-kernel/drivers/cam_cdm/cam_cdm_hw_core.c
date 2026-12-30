@@ -2674,15 +2674,14 @@ int cam_hw_cdm_probe(struct platform_device *pdev)
 	return rc;
 }
 
-int cam_hw_cdm_remove(struct platform_device *pdev)
+void cam_hw_cdm_remove(struct platform_device *pdev)
 {
 	component_del(&pdev->dev, &cam_hw_cdm_component_ops);
-	return 0;
 }
 
 struct platform_driver cam_hw_cdm_driver = {
 	.probe = cam_hw_cdm_probe,
-	.remove = cam_hw_cdm_remove,
+	.remove_new = cam_hw_cdm_remove,
 	.driver = {
 		.name = "msm_cam_cdm",
 		.owner = THIS_MODULE,

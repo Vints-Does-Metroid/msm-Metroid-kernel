@@ -26,7 +26,7 @@ MODULE_DEVICE_TABLE(of, cam_tfe_dt_match);
 
 struct platform_driver cam_tfe_driver = {
 	.probe = cam_tfe_probe,
-	.remove = cam_tfe_remove,
+	.remove_new = cam_tfe_remove,
 	.driver = {
 		.name = "cam_tfe",
 		.of_match_table = cam_tfe_dt_match,

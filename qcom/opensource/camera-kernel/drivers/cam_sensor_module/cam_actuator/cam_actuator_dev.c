@@ -548,11 +548,10 @@ const static struct component_ops cam_actuator_platform_component_ops = {
 	.unbind = cam_actuator_platform_component_unbind,
 };
 
-static int32_t cam_actuator_platform_remove(
+static void cam_actuator_platform_remove(
 	struct platform_device *pdev)
 {
 	component_del(&pdev->dev, &cam_actuator_platform_component_ops);
-	return 0;
 }
 
 static const struct of_device_id cam_actuator_driver_dt_match[] = {
@@ -583,7 +582,7 @@ struct platform_driver cam_actuator_platform_driver = {
 		.of_match_table = cam_actuator_driver_dt_match,
 		.suppress_bind_attrs = true,
 	},
-	.remove = cam_actuator_platform_remove,
+	.remove_new = cam_actuator_platform_remove,
 };
 
 static const struct i2c_device_id i2c_id[] = {
