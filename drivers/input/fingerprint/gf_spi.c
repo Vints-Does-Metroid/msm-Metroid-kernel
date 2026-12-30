@@ -893,7 +893,7 @@ error_hw:
 #if defined(USE_SPI_BUS)
 static void gf_remove(struct spi_device *spi)
 #elif defined(USE_PLATFORM_BUS)
-static int gf_remove(struct platform_device *pdev)
+static void gf_remove(struct platform_device *pdev)
 #endif
 {
 	struct gf_dev *gf_dev = &gf;
@@ -904,7 +904,7 @@ static int gf_remove(struct platform_device *pdev)
 		input_unregister_device(gf_dev->input);
 	input_free_device(gf_dev->input);
 	if(gf_dev->cookie)
-		panel_event_notifier_unregister(&gf_dev->cookie);
+		panel_event_notifier_unregister(gf_dev->cookie);
 
 	touchpanel_event_unregister_client(&gf_dev->tp_notifier);
 	nt_display_event_unregister_notifier(&gf_dev->dsi_notifier);
@@ -915,9 +915,6 @@ static int gf_remove(struct platform_device *pdev)
 	device_destroy(gf_class, gf_dev->devt);
 	clear_bit(MINOR(gf_dev->devt), minors);
 	mutex_unlock(&device_list_lock);
-
-	return 0;
-
 }
 
 static const struct of_device_id gx_match_table[] = {
@@ -936,7 +933,7 @@ static struct platform_driver gf_driver = {
 		.of_match_table = gx_match_table,
 	},
 	.probe = gf_probe,
-	.remove = gf_remove,
+	.remove_new = gf_remove,
 };
 
 static int __init gf_init(void)
