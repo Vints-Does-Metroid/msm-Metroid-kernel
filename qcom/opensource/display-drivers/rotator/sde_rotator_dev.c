@@ -3540,7 +3540,7 @@ error_rotator_base_init:
  * sde_rotator_remove - rotator device remove method.
  * @pdev: Pointer rotator platform device.
  */
-static int sde_rotator_remove(struct platform_device *pdev)
+static void sde_rotator_remove(struct platform_device *pdev)
 {
 	struct sde_rotator_device *rot_dev;
 	int i;
@@ -3548,7 +3548,7 @@ static int sde_rotator_remove(struct platform_device *pdev)
 	rot_dev = platform_get_drvdata(pdev);
 	if (rot_dev == NULL) {
 		SDEDEV_ERR(&pdev->dev, "fail get rotator drvdata\n");
-		return 0;
+		return;
 	}
 
 	for (i = MAX_ROT_OPEN_SESSION - 1; i >= 0; i--)
@@ -3561,7 +3561,6 @@ static int sde_rotator_remove(struct platform_device *pdev)
 	sde_rotator_core_destroy(rot_dev->mgr);
 	sde_rotator_base_destroy(rot_dev->mdata);
 	kfree(rot_dev);
-	return 0;
 }
 
 static const struct dev_pm_ops sde_rotator_pm_ops = {
@@ -3574,7 +3573,7 @@ static const struct dev_pm_ops sde_rotator_pm_ops = {
 /* SDE Rotator platform driver definition */
 static struct platform_driver rotator_driver = {
 	.probe = sde_rotator_probe,
-	.remove = sde_rotator_remove,
+	.remove_new = sde_rotator_remove,
 	.suspend = sde_rotator_suspend,
 	.resume = sde_rotator_resume,
 	.driver = {
@@ -3606,7 +3605,7 @@ static int sde_rotator_remove(struct platform_device *pdev)
 /* SDE Rotator platform driver definition */
 static struct platform_driver rotator_driver = {
 	.probe = sde_rotator_probe,
-	.remove = sde_rotator_remove,
+	.remove_new = sde_rotator_remove,
 	.driver = {
 		.name = SDE_ROTATOR_DRV_NAME,
 		.of_match_table = sde_rotator_dt_match,

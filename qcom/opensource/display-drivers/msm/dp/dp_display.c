@@ -4207,12 +4207,12 @@ static void dp_display_set_mst_state(void *dp_display,
 		dp->mst.cbs.set_drv_state(dp_display, mst_state);
 }
 
-static int dp_display_remove(struct platform_device *pdev)
+static void dp_display_remove(struct platform_device *pdev)
 {
 	struct dp_display_private *dp;
 
 	if (!pdev)
-		return -EINVAL;
+		return;
 
 	dp = platform_get_drvdata(pdev);
 
@@ -4233,8 +4233,6 @@ static int dp_display_remove(struct platform_device *pdev)
 		ipc_log_context_destroy(dp->dp_display.dp_aux_ipc_log);
 		dp->dp_display.dp_aux_ipc_log = NULL;
 	}
-
-	return 0;
 }
 
 static int dp_pm_prepare(struct device *dev)
@@ -4317,7 +4315,7 @@ static const struct dev_pm_ops dp_pm_ops = {
 
 static struct platform_driver dp_display_driver = {
 	.probe  = dp_display_probe,
-	.remove = dp_display_remove,
+	.remove_new = dp_display_remove,
 	.driver = {
 		.name = "msm-dp-display",
 		.of_match_table = dp_dt_match,

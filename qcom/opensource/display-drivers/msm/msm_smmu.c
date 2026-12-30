@@ -611,7 +611,7 @@ static int msm_smmu_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int msm_smmu_remove(struct platform_device *pdev)
+static void msm_smmu_remove(struct platform_device *pdev)
 {
 	struct msm_smmu_client *client;
 	struct msm_smmu_client *curr, *next;
@@ -627,13 +627,11 @@ static int msm_smmu_remove(struct platform_device *pdev)
 		}
 	}
 	mutex_unlock(&smmu_list_lock);
-
-	return 0;
 }
 
 static struct platform_driver msm_smmu_driver = {
 	.probe = msm_smmu_probe,
-	.remove = msm_smmu_remove,
+	.remove_new = msm_smmu_remove,
 	.driver = {
 		.name = "msmdrm_smmu",
 		.of_match_table = msm_smmu_dt_match,

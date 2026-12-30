@@ -1039,14 +1039,14 @@ static int sde_wb_probe(struct platform_device *pdev)
  * sde_wb_remove - unload writeback module
  * @pdev:	Pointer to platform device
  */
-static int sde_wb_remove(struct platform_device *pdev)
+static void sde_wb_remove(struct platform_device *pdev)
 {
 	struct sde_wb_device *wb_dev;
 	struct sde_wb_device *curr, *next;
 
 	wb_dev = platform_get_drvdata(pdev);
 	if (!wb_dev)
-		return 0;
+		return;
 
 	SDE_DEBUG("\n");
 
@@ -1066,8 +1066,6 @@ static int sde_wb_remove(struct platform_device *pdev)
 
 	platform_set_drvdata(pdev, NULL);
 	devm_kfree(&pdev->dev, wb_dev);
-
-	return 0;
 }
 
 static const struct of_device_id dt_match[] = {
@@ -1077,7 +1075,7 @@ static const struct of_device_id dt_match[] = {
 
 static struct platform_driver sde_wb_driver = {
 	.probe = sde_wb_probe,
-	.remove = sde_wb_remove,
+	.remove_new = sde_wb_remove,
 	.driver = {
 		.name = "sde_wb",
 		.of_match_table = dt_match,
