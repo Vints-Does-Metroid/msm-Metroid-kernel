@@ -22,6 +22,7 @@
 #include <asm/uaccess.h>
 #include <linux/pinctrl/consumer.h>
 #include <linux/uaccess.h>
+#include <linux/vmalloc.h>
 #include <linux/proc_fs.h>
 #include <linux/rtc.h>
 #include <linux/timekeeping.h>
@@ -2090,23 +2091,6 @@ static ssize_t matrix_leds_write(
 	return count;
 }
 
-static inline unsigned long nt_arch_calc_vm_flag_bits(unsigned long flags)
-{
-	if (system_supports_mte() && (flags & MAP_ANONYMOUS))
-		return VM_MTE_ALLOWED;
-
-	return 0;
-}
-
-static inline unsigned long
-__nt_calc_vm_flag_bits(unsigned long flags)
-{
-	return _calc_vm_trans(flags, MAP_GROWSDOWN,  VM_GROWSDOWN ) |
-	       _calc_vm_trans(flags, MAP_LOCKED,     VM_LOCKED    ) |
-	       _calc_vm_trans(flags, MAP_SYNC,	     VM_SYNC      ) |
-	       nt_arch_calc_vm_flag_bits(flags);
-}
-
 static int matrix_leds_mmap(
 	struct file *filp, struct vm_area_struct *vma)
 {
@@ -2115,8 +2099,7 @@ static int matrix_leds_mmap(
 	int ret = 0;
 
 #if LINUX_VERSION_CODE > KERNEL_VERSION(4, 7, 0)
-	vm_flags_t vm_flags = calc_vm_prot_bits(PROT_READ|PROT_WRITE, 0) |
-				__nt_calc_vm_flag_bits( MAP_SHARED);
+	vm_flags_t vm_flags = calc_vm_prot_bits(PROT_READ|PROT_WRITE, 0);
 
 	vm_flags |= current->mm->def_flags | VM_MAYREAD | VM_MAYWRITE |
 			VM_MAYEXEC | VM_SHARED | VM_MAYSHARE;
@@ -2449,7 +2432,7 @@ static int matrix_led_proc_release(struct inode *inode, struct file *file)
 static const struct proc_ops matrix_led_proc_ops = {
 	.proc_open    = matrix_led_proc_open,
 	.proc_read    = matrix_led_proc_read,
-	.proc_lseek   = no_llseek,
+	.proc_lseek   = noop_llseek,
 	.proc_release = matrix_led_proc_release,
 };
 
@@ -2483,7 +2466,7 @@ static int matrix_leds_spi_probe(struct spi_device *spi_dev)
 	}
 
 	pdata->filled_size = 0;
-	strlcpy(pdata->name, "led_dump", sizeof(pdata->name));
+	strscpy(pdata->name, "led_dump", sizeof(pdata->name));
 	pdata->matrix_leds = matrix_leds;
 	matrix_leds->spi_dev = spi_dev;
 	matrix_leds->dev = &spi_dev->dev;
