@@ -65,7 +65,7 @@ static const struct aw9380x_para_info g_aw9380x_para_info = {
 };
 
 static struct aw9380x_irq_cfg g_aw9380x_irq_cfg = {
-	.flags = GPIOF_DIR_IN | GPIOF_INIT_HIGH,
+	.flags = GPIOF_IN,
 	.irq_flags = IRQF_TRIGGER_FALLING | IRQF_ONESHOT,
 	.handler = NULL,
 	.thread_fn = NULL,
