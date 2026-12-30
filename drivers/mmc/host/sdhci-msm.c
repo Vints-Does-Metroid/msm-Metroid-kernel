@@ -41,9 +41,10 @@
 
 #include <soc/qcom/ice.h>
 
+/* Must come first, sdhci-cqhci.h pulls in the common copy otherwise */
+#include "cqhci.h"
 #include "drivers/mmc/host/sdhci-cqhci.h"
 #include "drivers/mmc/host/sdhci-pltfm.h"
-#include "cqhci.h"
 #include "drivers/mmc/core/core.h"
 #include <linux/qtee_shmbridge.h>
 
