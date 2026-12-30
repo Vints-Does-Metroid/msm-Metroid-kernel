@@ -1365,7 +1365,7 @@ static void _qcrypto_remove_engine(struct crypto_engine *pengine)
 	}
 }
 
-static int _qcrypto_remove(struct platform_device *pdev)
+static void _qcrypto_remove(struct platform_device *pdev)
 {
 	struct crypto_engine *pengine;
 	struct crypto_priv *cp;
@@ -1373,7 +1373,7 @@ static int _qcrypto_remove(struct platform_device *pdev)
 	pengine = platform_get_drvdata(pdev);
 
 	if (!pengine)
-		return 0;
+		return;
 	cp = pengine->pcp;
 	mutex_lock(&cp->engine_lock);
 	_qcrypto_remove_engine(pengine);
@@ -1381,7 +1381,6 @@ static int _qcrypto_remove(struct platform_device *pdev)
 	if (pengine->qce)
 		qce_close(pengine->qce);
 	kfree_sensitive(pengine);
-	return 0;
 }
 
 static int _qcrypto_check_aes_keylen(struct crypto_priv *cp, unsigned int len)
@@ -5415,7 +5414,7 @@ static const struct of_device_id qcrypto_match[] = {
 
 static struct platform_driver __qcrypto = {
 	.probe      = _qcrypto_probe,
-	.remove     = _qcrypto_remove,
+	.remove_new     = _qcrypto_remove,
 	.suspend    = _qcrypto_suspend,
 	.resume     = _qcrypto_resume,
 	.driver     = {

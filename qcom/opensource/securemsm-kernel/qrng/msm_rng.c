@@ -370,7 +370,7 @@ err_exit:
 	return error;
 }
 
-static int msm_rng_remove(struct platform_device *pdev)
+static void msm_rng_remove(struct platform_device *pdev)
 {
 	struct msm_rng_device *msm_rng_dev = platform_get_drvdata(pdev);
 
@@ -388,7 +388,6 @@ static int msm_rng_remove(struct platform_device *pdev)
 
 	kfree_sensitive(msm_rng_dev);
 	msm_rng_dev_cached = NULL;
-	return 0;
 }
 
 static int qrng_get_random(struct crypto_rng *tfm, const u8 *src,
@@ -483,7 +482,7 @@ static const struct dev_pm_ops msm_rng_pm_ops = {
 
 static struct platform_driver rng_driver = {
 	.probe      = msm_rng_probe,
-	.remove     = msm_rng_remove,
+	.remove_new     = msm_rng_remove,
 	.driver     = {
 		.name   = DRIVER_NAME,
 		.of_match_table = qrng_match,
