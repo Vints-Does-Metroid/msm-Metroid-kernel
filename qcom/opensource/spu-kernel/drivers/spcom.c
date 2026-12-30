@@ -3955,7 +3955,7 @@ fail_while_chardev_reg:
 	return -ENODEV;
 }
 
-static int spcom_remove(struct platform_device *pdev)
+static void spcom_remove(struct platform_device *pdev)
 {
 	int ret;
 	struct rx_buff_list *rx_item;
@@ -3979,7 +3979,7 @@ static int spcom_remove(struct platform_device *pdev)
 		if (ret) {
 			spcom_pr_err("failed to destroy chardev [%s], ret [%d]\n",
 			       name, ret);
-			return -EFAULT;
+			return;
 		}
 		spcom_pr_dbg("destroyed channel %s", name);
 	}
@@ -4011,8 +4011,6 @@ static int spcom_remove(struct platform_device *pdev)
 	kfree(spcom_dev);
 	spcom_dev = NULL;
 	pr_info("successfully released all module resources\n");
-
-	return 0;
 }
 
 static void spcom_release_all_channels_of_process(u32 pid)
@@ -4126,7 +4124,7 @@ MODULE_DEVICE_TABLE(of, spcom_match_table);
 
 static struct platform_driver spcom_driver = {
 	.probe = spcom_probe,
-	.remove = spcom_remove,
+	.remove_new = spcom_remove,
 	.driver = {
 			.name = DEVICE_NAME,
 			.of_match_table = of_match_ptr(spcom_match_table),
