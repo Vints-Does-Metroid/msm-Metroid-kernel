@@ -2850,8 +2850,17 @@
 			compatible = "qcom,ucsi-glink";
 			connector {
 				port {
-					usb_port0_connector: endpoint {
-					remote-endpoint = <&usb_port0>;
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					usb_port0_connector: endpoint@0 {
+						reg = <0>;
+						remote-endpoint = <&usb_port0>;
+					};
+
+					usbss_connector: endpoint@1 {
+						reg = <1>;
+						remote-endpoint = <&usbss_mux>;
 					};
 				};
 			};
@@ -3796,6 +3805,13 @@
 		compatible = "qcom,wcd939x-i2c";
 		reg = <0xe>;
 		vdd-usb-cp-supply = <&L7B>;
+		mode-switch;
+
+		port {
+			usbss_mux: endpoint {
+				remote-endpoint = <&usbss_connector>;
+			};
+		};
 	};
 };
 
