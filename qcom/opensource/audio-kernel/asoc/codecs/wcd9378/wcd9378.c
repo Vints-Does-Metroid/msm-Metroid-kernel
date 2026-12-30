@@ -4728,7 +4728,7 @@ err:
 	return ret;
 }
 
-static int wcd9378_remove(struct platform_device *pdev)
+static void wcd9378_remove(struct platform_device *pdev)
 {
 	struct wcd9378_priv *wcd9378 = NULL;
 
@@ -4738,8 +4738,6 @@ static int wcd9378_remove(struct platform_device *pdev)
 	mutex_destroy(&wcd9378->wakeup_lock);
 	mutex_destroy(&wcd9378->sys_usage_lock);
 	dev_set_drvdata(&pdev->dev, NULL);
-
-	return 0;
 }
 
 #ifdef CONFIG_PM_SLEEP
@@ -4829,7 +4827,7 @@ static const struct dev_pm_ops wcd9378_dev_pm_ops = {
 
 static struct platform_driver wcd9378_codec_driver = {
 	.probe = wcd9378_probe,
-	.remove = wcd9378_remove,
+	.remove_new = wcd9378_remove,
 	.driver = {
 		.name = "wcd9378_codec",
 		.of_match_table = of_match_ptr(wcd9378_dt_match),

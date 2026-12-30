@@ -7230,13 +7230,12 @@ err:
 	return ret;
 }
 
-static int msm_asoc_machine_remove(struct platform_device *pdev)
+static void msm_asoc_machine_remove(struct platform_device *pdev)
 {
 	audio_notifier_deregister("sm8150");
 	msm_i2s_auxpcm_deinit();
 
 	msm_release_pinctrl(pdev);
-	return 0;
 }
 
 static struct platform_driver sm8150_asoc_machine_driver = {
@@ -7248,7 +7247,7 @@ static struct platform_driver sm8150_asoc_machine_driver = {
 		.suppress_bind_attrs = true,
 	},
 	.probe = msm_asoc_machine_probe,
-	.remove = msm_asoc_machine_remove,
+	.remove_new = msm_asoc_machine_remove,
 };
 
 int __init sm8150_init(void)

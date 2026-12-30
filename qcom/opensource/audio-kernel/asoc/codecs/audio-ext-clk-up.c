@@ -735,11 +735,9 @@ static int audio_ref_clk_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int audio_ref_clk_remove(struct platform_device *pdev)
+static void audio_ref_clk_remove(struct platform_device *pdev)
 {
 	audio_put_pinctrl(pdev);
-
-	return 0;
 }
 
 static const struct of_device_id audio_ref_clk_match[] = {
@@ -756,7 +754,7 @@ static struct platform_driver audio_ref_clk_driver = {
 		.suppress_bind_attrs = true,
 	},
 	.probe = audio_ref_clk_probe,
-	.remove = audio_ref_clk_remove,
+	.remove_new = audio_ref_clk_remove,
 };
 
 int audio_ref_clk_platform_init(void)

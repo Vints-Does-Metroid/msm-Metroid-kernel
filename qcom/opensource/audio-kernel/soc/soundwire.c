@@ -1008,10 +1008,10 @@ static const struct swr_device_id *swr_match(const struct swr_device_id *id,
 	return NULL;
 }
 
-static int swr_device_match(struct device *dev, struct device_driver *driver)
+static int swr_device_match(struct device *dev, const struct device_driver *driver)
 {
 	struct swr_device *swr_dev;
-	struct swr_driver *drv = to_swr_driver(driver);
+	const struct swr_driver *drv = to_swr_driver(driver);
 
 	if (!drv)
 		return -EINVAL;
@@ -1035,7 +1035,7 @@ static int swr_device_match(struct device *dev, struct device_driver *driver)
 static int swr_legacy_suspend(struct device *dev, pm_message_t mesg)
 {
 	struct swr_device *swr_dev = NULL;
-	struct swr_driver *driver;
+	const struct swr_driver *driver;
 
 	if (dev->type == &swr_dev_type)
 		swr_dev = to_swr_device(dev);
@@ -1053,7 +1053,7 @@ static int swr_legacy_suspend(struct device *dev, pm_message_t mesg)
 static int swr_legacy_resume(struct device *dev)
 {
 	struct swr_device *swr_dev = NULL;
-	struct swr_driver *driver;
+	const struct swr_driver *driver;
 
 	if (dev->type == &swr_dev_type)
 		swr_dev = to_swr_device(dev);

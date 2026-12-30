@@ -744,7 +744,7 @@ done:
  * This function is called when the underlying device tree driver
  * removes a platform device, mapped to a Audio packet device.
  */
-static int audio_pkt_platform_driver_remove(struct platform_device *adev)
+static void audio_pkt_platform_driver_remove(struct platform_device *adev)
 {
 	struct audio_pkt_priv *ap_priv = platform_get_drvdata(adev);
 	struct audio_pkt_device *audpkt_dev = ap_priv->ap_dev;
@@ -767,7 +767,7 @@ static int audio_pkt_platform_driver_remove(struct platform_device *adev)
 	skb_queue_purge(&audio_pkt_backup_buffers);
 	AUDIO_PKT_INFO("Audio Packet Port Driver Removed\n");
 
-	return 0;
+	return;
 
 }
 
@@ -780,7 +780,7 @@ MODULE_DEVICE_TABLE(of, audio_pkt_platform_match_table);
 
 static struct platform_driver audio_pkt_core_platform_driver = {
 	.probe          = audio_pkt_platform_driver_probe,
-	.remove         = audio_pkt_platform_driver_remove,
+	.remove_new         = audio_pkt_platform_driver_remove,
 	.driver         = {
 		.name = MODULE_NAME,
 		.of_match_table = of_match_ptr(audio_pkt_platform_match_table),

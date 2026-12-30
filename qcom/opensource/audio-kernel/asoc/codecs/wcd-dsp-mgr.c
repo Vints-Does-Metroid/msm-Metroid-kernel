@@ -1280,7 +1280,7 @@ err_dt_parse:
 	return ret;
 }
 
-static int wdsp_mgr_remove(struct platform_device *pdev)
+static void wdsp_mgr_remove(struct platform_device *pdev)
 {
 	struct device *mdev = &pdev->dev;
 	struct wdsp_mgr_priv *wdsp = dev_get_drvdata(mdev);
@@ -1292,9 +1292,7 @@ static int wdsp_mgr_remove(struct platform_device *pdev)
 	devm_kfree(mdev, wdsp->seg_list);
 	devm_kfree(mdev, wdsp);
 	dev_set_drvdata(mdev, NULL);
-
-	return 0;
-};
+}
 
 static const struct of_device_id wdsp_mgr_dt_match[] = {
 	{.compatible = "qcom,wcd-dsp-mgr" },
@@ -1309,7 +1307,7 @@ static struct platform_driver wdsp_mgr_driver = {
 		.suppress_bind_attrs = true,
 	},
 	.probe = wdsp_mgr_probe,
-	.remove = wdsp_mgr_remove,
+	.remove_new = wdsp_mgr_remove,
 };
 
 int wcd_dsp_mgr_init(void)

@@ -688,9 +688,8 @@ static int audio_notify_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int audio_notify_remove(struct platform_device *pdev)
+static void audio_notify_remove(struct platform_device *pdev)
 {
-	return 0;
 }
 
 static const struct of_device_id adsp_notify_dt_match[] = {
@@ -707,7 +706,7 @@ static struct platform_driver adsp_notify_driver = {
 		.suppress_bind_attrs = true,
 	},
 	.probe = audio_notify_probe,
-	.remove = audio_notify_remove,
+	.remove_new = audio_notify_remove,
 };
 
 static int __init audio_notifier_init(void)

@@ -2791,12 +2791,10 @@ static int rouleur_probe(struct platform_device *pdev)
 					&rouleur_comp_ops, match);
 }
 
-static int rouleur_remove(struct platform_device *pdev)
+static void rouleur_remove(struct platform_device *pdev)
 {
 	component_master_del(&pdev->dev, &rouleur_comp_ops);
 	dev_set_drvdata(&pdev->dev, NULL);
-
-	return 0;
 }
 
 #ifdef CONFIG_PM_SLEEP
@@ -2808,7 +2806,7 @@ static const struct dev_pm_ops rouleur_dev_pm_ops = {
 
 static struct platform_driver rouleur_codec_driver = {
 	.probe = rouleur_probe,
-	.remove = rouleur_remove,
+	.remove_new = rouleur_remove,
 	.driver = {
 		.name = "rouleur_codec",
 		.owner = THIS_MODULE,

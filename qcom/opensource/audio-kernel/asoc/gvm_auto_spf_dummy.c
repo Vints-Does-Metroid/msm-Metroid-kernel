@@ -764,14 +764,13 @@ static int msm_asoc_machine_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int msm_asoc_machine_remove(struct platform_device *pdev)
+static void msm_asoc_machine_remove(struct platform_device *pdev)
 {
 	/* kobject_put decrease the kref count, once the count reaches 0.
 	 * Kobject core will automatically clean up the memory allocated by kobject.
 	 * The snd_card_sysfs_release release will help clean up memory allocated by us
 	 */
 	kobject_put(&snd_card_pdata->snd_card_kobj);
-	return 0;
 }
 
 static struct platform_driver gvm_asoc_machine_driver = {
@@ -781,7 +780,7 @@ static struct platform_driver gvm_asoc_machine_driver = {
 		.of_match_table = gvm_asoc_machine_of_match,
 	},
 	.probe = msm_asoc_machine_probe,
-	.remove = msm_asoc_machine_remove,
+	.remove_new = msm_asoc_machine_remove,
 };
 
 int __init gvm_auto_spf_init(void)

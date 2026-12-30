@@ -671,18 +671,16 @@ err:
 	return ret;
 }
 
-static int lpass_cdc_clk_rsc_remove(struct platform_device *pdev)
+static void lpass_cdc_clk_rsc_remove(struct platform_device *pdev)
 {
 	struct lpass_cdc_clk_rsc *priv = dev_get_drvdata(&pdev->dev);
 
 	lpass_cdc_unregister_res_clk(&pdev->dev);
 	of_platform_depopulate(&pdev->dev);
 	if (!priv)
-		return -EINVAL;
+		return;
 	mutex_destroy(&priv->rsc_clk_lock);
 	mutex_destroy(&priv->fs_gen_lock);
-
-	return 0;
 }
 
 static const struct of_device_id lpass_cdc_clk_rsc_dt_match[] = {
@@ -699,7 +697,7 @@ static struct platform_driver lpass_cdc_clk_rsc_mgr = {
 		.suppress_bind_attrs = true,
 	},
 	.probe = lpass_cdc_clk_rsc_probe,
-	.remove = lpass_cdc_clk_rsc_remove,
+	.remove_new = lpass_cdc_clk_rsc_remove,
 };
 
 int lpass_cdc_clk_rsc_mgr_init(void)

@@ -976,7 +976,7 @@ exit:
 	return rc;
 }
 
-static int msm_audio_ion_remove(struct platform_device *pdev)
+static void msm_audio_ion_remove(struct platform_device *pdev)
 {
 	if (msm_audio_ion_data.smmu_enabled) {
 		if (msm_audio_ion_hab_handle)
@@ -986,7 +986,6 @@ static int msm_audio_ion_remove(struct platform_device *pdev)
 	}
 	msm_audio_ion_data.smmu_enabled = 0;
 	msm_audio_ion_data.device_status = 0;
-	return 0;
 }
 
 static struct platform_driver msm_audio_ion_driver = {
@@ -996,7 +995,7 @@ static struct platform_driver msm_audio_ion_driver = {
 		.of_match_table = msm_audio_ion_dt_match,
 	},
 	.probe = msm_audio_ion_probe,
-	.remove = msm_audio_ion_remove,
+	.remove_new = msm_audio_ion_remove,
 };
 
 int __init msm_audio_ion_init(void)

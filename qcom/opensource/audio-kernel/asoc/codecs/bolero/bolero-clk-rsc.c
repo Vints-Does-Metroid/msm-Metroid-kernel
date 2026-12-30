@@ -724,18 +724,16 @@ err:
 	return ret;
 }
 
-static int bolero_clk_rsc_remove(struct platform_device *pdev)
+static void bolero_clk_rsc_remove(struct platform_device *pdev)
 {
 	struct bolero_clk_rsc *priv = dev_get_drvdata(&pdev->dev);
 
 	bolero_unregister_res_clk(&pdev->dev);
 	of_platform_depopulate(&pdev->dev);
 	if (!priv)
-		return -EINVAL;
+		return;
 	mutex_destroy(&priv->rsc_clk_lock);
 	mutex_destroy(&priv->fs_gen_lock);
-
-	return 0;
 }
 
 static const struct of_device_id bolero_clk_rsc_dt_match[] = {
@@ -752,7 +750,7 @@ static struct platform_driver bolero_clk_rsc_mgr = {
 		.suppress_bind_attrs = true,
 	},
 	.probe = bolero_clk_rsc_probe,
-	.remove = bolero_clk_rsc_remove,
+	.remove_new = bolero_clk_rsc_remove,
 };
 
 int bolero_clk_rsc_mgr_init(void)
