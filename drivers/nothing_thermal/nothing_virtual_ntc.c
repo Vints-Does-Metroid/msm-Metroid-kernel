@@ -23,6 +23,8 @@
 #include <linux/version.h>
 #include <trace/hooks/thermal.h>
 
+#include "drivers/thermal/thermal_core.h"
+
 enum {
 	SHELL_FRONT = 0,
 	SHELL_FRAME,
@@ -47,8 +49,6 @@ struct virtual_temp {
 	struct thermal_zone_device *tzd;
 	int id;
 
-	int ntrips;
-	struct thermal_trip *trips;
 	int prev_low_trip;
 	int prev_high_trip;
 	int prev_temp;
@@ -71,74 +71,43 @@ static int get_temp(struct thermal_zone_device *tz,
 	if (!temp || !tz)
 		return -EINVAL;
 
-	hst = tz->devdata;
+	hst = thermal_zone_device_priv(tz);
 	*temp = virtual_temp[hst->id];
 	return 0;
 }
 
-static int set_trip_temp(struct thermal_zone_device *tz, int trip,
-				    int temp)
-{
-	struct virtual_temp *hst = tz->devdata;
-	unsigned long flags;
-
-	if (trip >= hst->ntrips || trip < 0)
-		return -EDOM;
-
-	spin_lock_irqsave(&hst->trips_lock, flags);
-	hst->trips[trip].temperature = temp;
-	spin_unlock_irqrestore(&hst->trips_lock, flags);
-
-	pr_info("trips[%d].temperature = %d", trip, temp);
-
-	return 0;
-}
-
-static int set_trip_hyst(struct thermal_zone_device *tz, int trip,
-				    int hyst)
-{
-	struct virtual_temp *hst = tz->devdata;
-	unsigned long flags;
-
-	if (trip >= hst->ntrips || trip < 0)
-		return -EDOM;
-
-	spin_lock_irqsave(&hst->trips_lock, flags);
-	hst->trips[trip].hysteresis = hyst;
-	spin_unlock_irqrestore(&hst->trips_lock, flags);
-
-	pr_info("trips[%d].hysteresis = %d", trip, hyst);
-
-	return 0;
-}
-
-struct thermal_zone_device_ops virtual_thermal_zone_ops = {
-	.get_temp = get_temp,
-	.set_trip_temp = set_trip_temp,
-	.set_trip_hyst = set_trip_hyst,
+static const struct thermal_trip virtual_trips[TRIPS_NUM] = {
+	[0 ... TRIPS_NUM - 1] = {
+		.temperature = TRIPS_TEMP,
+		.hysteresis = TRIPS_HYST,
+		.type = THERMAL_TRIP_PASSIVE,
+		.flags = THERMAL_TRIP_FLAG_RW,
+	},
 };
 
-static int build_trips(struct virtual_temp *hst)
+struct trip_window {
+	int temp;
+	int low;
+	int high;
+};
+
+static int update_trip_window(struct thermal_trip *trip, void *data)
 {
-	int i, ret = 0;
+	struct trip_window *win = data;
+	int trip_low = trip->temperature - trip->hysteresis;
 
-	hst->ntrips = TRIPS_NUM;
+	if (trip_low < win->temp && trip_low > win->low)
+		win->low = trip_low;
 
-	hst->trips = kcalloc(hst->ntrips, sizeof(*hst->trips), GFP_KERNEL);
-	if (!hst->trips) {
-		ret = -ENOMEM;
-		return ret;
-	}
+	if (trip->temperature > win->temp && trip->temperature < win->high)
+		win->high = trip->temperature;
 
-	for(i = 0; i < hst->ntrips; i++){
-		hst->trips[i].hysteresis = TRIPS_HYST;
-		hst->trips[i].temperature = TRIPS_TEMP;
-		hst->trips[i].type = THERMAL_TRIP_PASSIVE;
-        hst->trips[i].priv = hst;
-	}
-
-	return ret;
+	return 0;
 }
+
+static struct thermal_zone_device_ops virtual_thermal_zone_ops = {
+	.get_temp = get_temp,
+};
 
 static void tz_is_irq(void *unused, struct thermal_zone_device *tz, int *irq_wakeable) {
     if (tz->polling_delay_jiffies == 0)
@@ -152,8 +121,7 @@ static int virtual_temp_probe(struct platform_device *pdev)
 	struct thermal_zone_device *tz_dev;
 	struct virtual_temp *hst;
 	int ret = 0;
-	int mask = 0;
-	int result, i;
+	int result;
 
 	if (!of_device_is_available(dev_node)) {
 		pr_err("virtual-temp dev not found\n");
@@ -166,7 +134,7 @@ static int virtual_temp_probe(struct platform_device *pdev)
 		return -ENOMEM;
 	}
 
-	result = ida_simple_get(&virtual_temp_ida, 0, 0, GFP_KERNEL);
+	result = ida_alloc_max(&virtual_temp_ida, MAX_SIZE - 1, GFP_KERNEL);
 	if (result < 0) {
 		pr_err("genernal stlntc id failed\n");
 		ret = -EINVAL;
@@ -175,22 +143,12 @@ static int virtual_temp_probe(struct platform_device *pdev)
 
 	hst->id = result;
 
-	result = build_trips(hst);
-	if(result < 0){
-		pr_err("build_trips failed\n");
-		ret = -EINVAL;
-		goto err_remove_id;
-	}
-
-	for (i = 0; i < hst->ntrips; i++)
-		mask |= 1 << i;
-
-	tz_dev = thermal_zone_device_register_with_trips(dev_node->name, hst->trips,
-            hst->ntrips, mask, hst, &virtual_thermal_zone_ops, NULL, 0, 0);
+	tz_dev = thermal_zone_device_register_with_trips(dev_node->name, virtual_trips,
+			TRIPS_NUM, hst, &virtual_thermal_zone_ops, NULL, 0, 0);
 	if (IS_ERR_OR_NULL(tz_dev)) {
 		pr_err("register thermal zone for virtual temp failed\n");
 		ret = -ENODEV;
-		goto err_free_trip;
+		goto err_remove_id;
 	}
 	thermal_zone_device_enable(tz_dev);
 	hst->tzd = tz_dev;
@@ -209,24 +167,22 @@ static int virtual_temp_probe(struct platform_device *pdev)
 	}
 
 	return 0;
-err_free_trip:
-	kfree(hst->trips);
 err_remove_id:
-	ida_simple_remove(&virtual_temp_ida, result);
+	ida_free(&virtual_temp_ida, result);
 err_free_mem:
 	kfree(hst);
 	return ret;
 }
 
-static int virtual_temp_remove(struct platform_device *pdev)
+static void virtual_temp_remove(struct platform_device *pdev)
 {
 	struct virtual_temp *hst = platform_get_drvdata(pdev);
 
 	if (hst) {
 		platform_set_drvdata(pdev, NULL);
+		virtual_ntc[hst->id] = NULL;
 		thermal_zone_device_unregister(hst->tzd);
-		if(hst->trips)
-			kfree(hst->trips);
+		ida_free(&virtual_temp_ida, hst->id);
 		kfree(hst);
 	}
 
@@ -234,8 +190,6 @@ static int virtual_temp_remove(struct platform_device *pdev)
 		unregister_trace_android_vh_thermal_pm_notify_suspend(tz_is_irq, NULL);
 		trace_handler_registered = false;
 	}
-
-	return 0;
 }
 
 static struct platform_driver virtual_temp_platdrv = {
@@ -245,7 +199,7 @@ static struct platform_driver virtual_temp_platdrv = {
 		.of_match_table = virtual_of_match,
 	},
 	.probe	= virtual_temp_probe,
-	.remove = virtual_temp_remove,
+	.remove_new = virtual_temp_remove,
 };
 
 
@@ -253,9 +207,8 @@ static ssize_t attr_store(struct device *dev,
         struct device_attribute *attr,
         const char *buf, size_t count)
 {
-    int ret, temp, len, i;
-    int low = -INT_MAX;
-    int high = INT_MAX;
+    struct trip_window win = { .low = -INT_MAX, .high = INT_MAX };
+    int ret, temp, len;
     unsigned int index = 0;
     char tmp[BUF_LEN + 1];
     unsigned long flags;
@@ -291,29 +244,24 @@ static ssize_t attr_store(struct device *dev,
         return count;
     }
 
-    if (virtual_ntc[index]->trips != NULL) {
+    if (!virtual_ntc[index]) {
+        spin_lock_irqsave(&sync_temp_lock, flags);
+        virtual_temp[index] = temp;
+        spin_unlock_irqrestore(&sync_temp_lock, flags);
+        return count;
+    }
+
+    win.temp = temp;
+    if (!thermal_zone_for_each_trip(virtual_ntc[index]->tzd, update_trip_window, &win)) {
         spin_lock_irqsave(&virtual_ntc[index]->trips_lock, flags);
-        for (i = 0; i < TRIPS_NUM; i++) {
-            int trip_low, trip_high;
-
-            trip_low = virtual_ntc[index]->trips[i].temperature - virtual_ntc[index]->trips[i].hysteresis;
-            trip_high = virtual_ntc[index]->trips[i].temperature;
-
-            if (trip_low < temp && trip_low > low)
-                low = trip_low;
-
-            if (trip_high > temp && trip_high < high)
-                high = trip_high;
-        }
-
         if (temp >= virtual_ntc[index]->prev_high_trip || temp <= virtual_ntc[index]->prev_low_trip) {
             pr_info("trigger! virtual_ntc[%d]: prev_low_trip = %d, prev_high_trip = %d\n", index, virtual_ntc[index]->prev_low_trip, virtual_ntc[index]->prev_high_trip);
-            pr_info("virtual_ntc[%d]: trip_low = %d, trip_high = %d, temp = %d\n", index, low, high, temp);
+            pr_info("virtual_ntc[%d]: trip_low = %d, trip_high = %d, temp = %d\n", index, win.low, win.high, temp);
             is_trigger = true;
         }
 
-        virtual_ntc[index]->prev_low_trip = low;
-        virtual_ntc[index]->prev_high_trip = high;
+        virtual_ntc[index]->prev_low_trip = win.low;
+        virtual_ntc[index]->prev_high_trip = win.high;
 
         spin_unlock_irqrestore(&virtual_ntc[index]->trips_lock, flags);
     }
