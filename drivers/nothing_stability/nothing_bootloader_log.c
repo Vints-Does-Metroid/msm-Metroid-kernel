@@ -96,11 +96,10 @@ err:
 	return -ENOMEM;
 }
 
-static int bootloader_logger_remove(struct platform_device *pdev)
+static void bootloader_logger_remove(struct platform_device *pdev)
 {
 	remove_proc_entry(PROC_NAME, NULL);
 	kfree(bootloader_log_buf);
-	return 0;
 }
 
 static const struct of_device_id bootloader_logger_id[] = {
@@ -111,7 +110,7 @@ MODULE_DEVICE_TABLE(of, bootloader_logger_id);
 
 static struct platform_driver bootloader_logger = {
 	.probe = bootloader_logger_probe,
-	.remove = bootloader_logger_remove,
+	.remove_new = bootloader_logger_remove,
 	.driver = {
 		.name = BOOTLOADER_LOGGER_COMPATIBLE_NAME,
 		.of_match_table = bootloader_logger_id,

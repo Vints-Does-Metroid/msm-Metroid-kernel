@@ -159,7 +159,7 @@ exit:
 	return 0;
 }
 
-static int nothing_secure_element_remove(struct platform_device *secure_dev)
+static void nothing_secure_element_remove(struct platform_device *secure_dev)
 {
 	if (nothing_secure_dir) {
 			remove_proc_entry(nothing_secure_dir_name, NULL);
@@ -168,8 +168,6 @@ static int nothing_secure_element_remove(struct platform_device *secure_dev)
 	if (secure_data_ptr) {
 			devm_kfree(&secure_dev->dev, secure_data_ptr);
 	}
-
-	return 0;
 }
 
 static struct of_device_id nothing_secure_element_match_table[] = {
@@ -179,7 +177,7 @@ static struct of_device_id nothing_secure_element_match_table[] = {
 
 static struct platform_driver nothing_secure_element_driver = {
 	.probe = nothing_secure_element_probe,
-	.remove = nothing_secure_element_remove,
+	.remove_new = nothing_secure_element_remove,
 	.driver = {
 			.name = "nothing_secure_element",
 			.owner = THIS_MODULE,

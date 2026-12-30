@@ -190,11 +190,10 @@ static int ois_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int ois_remove(struct platform_device *pdev)
+static void ois_remove(struct platform_device *pdev)
 {
 	struct ois_data *data = platform_get_drvdata(pdev);
 	kobject_put(data->kobj);
-	return 0;
 }
 
 static const struct of_device_id ois_of_match[] = {
@@ -205,7 +204,7 @@ MODULE_DEVICE_TABLE(of, ois_of_match);
 
 static struct platform_driver ois_driver = {
 	.probe = ois_probe,
-	.remove = ois_remove,
+	.remove_new = ois_remove,
 	.driver = {
 		.name = "ois",
 		.of_match_table = ois_of_match,

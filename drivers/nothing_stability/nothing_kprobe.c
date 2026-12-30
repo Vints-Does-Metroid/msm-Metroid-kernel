@@ -105,7 +105,7 @@ static int insert_kprobe(const char *symbol,
 		return -ENOMEM;
 	}
 
-	strlcpy(entry->symbol, symbol, KSYM_NAME_LEN);
+	strscpy(entry->symbol, symbol, KSYM_NAME_LEN);
 
 	entry->kp.symbol_name  = entry->symbol;
 	entry->kp.post_handler = post_entry_handler;

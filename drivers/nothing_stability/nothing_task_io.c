@@ -25,6 +25,7 @@
 #include <linux/time.h>
 #include <linux/profile.h>
 #include <linux/kfifo.h>
+#include <linux/vmalloc.h>
 
 #define NT_task_info(fmt, arg...) \
     pr_info("[nt_task] " fmt, ##arg)
