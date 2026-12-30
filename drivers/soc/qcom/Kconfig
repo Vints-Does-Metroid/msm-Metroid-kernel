@@ -1482,3 +1482,16 @@ config DEEPSLEEP
 
 	  If not sure, say N.
 endmenu
+
+config NT_DISPLAY_NOTIFIER
+	tristate "hbm&ui event notifier"
+	help
+	  Enabling this option adds nt display hbm&ui event notifier driver.
+	  This driver is responsible for notifying clients, such as fingerprint,
+	  interested in display hbm&ui status to decide capture image or not.
+
+config NT_TOUCH_NOTIFIER
+	tristate "TP fod event notifier"
+	help
+	  Enabling this option adds nt TP fod event notifier driver.
+	  This driver is responsible for notifying clients, such as fingerprint.

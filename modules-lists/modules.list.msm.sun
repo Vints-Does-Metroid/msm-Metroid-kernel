@@ -111,3 +111,6 @@ qcom-cpufreq-thermal.ko
 gh_virt_wdt.ko
 bcl_pmic5.ko
 deferred-free-helper.ko
+nothing_error_report.ko
+nothing_restart_handler.ko
+nothing_virtual_ntc.ko

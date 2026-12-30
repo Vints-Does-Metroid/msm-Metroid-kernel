@@ -50,6 +50,10 @@ source "$(KCONFIG_EXT_PREFIX)drivers/iio/dac/Kconfig"
 
 source "$(KCONFIG_EXT_PREFIX)drivers/input/misc/Kconfig"
 
+source "$(KCONFIG_EXT_PREFIX)drivers/input/aw9380x/Kconfig"
+
+source "$(KCONFIG_EXT_PREFIX)drivers/input/fingerprint/Kconfig"
+
 source "$(KCONFIG_EXT_PREFIX)drivers/input/touchscreen/Kconfig"
 
 source "$(KCONFIG_EXT_PREFIX)drivers/interconnect/Kconfig"
@@ -69,6 +73,12 @@ source "$(KCONFIG_EXT_PREFIX)drivers/eom/Kconfig"
 source "$(KCONFIG_EXT_PREFIX)drivers/eom/pcie/Kconfig"
 
 source "$(KCONFIG_EXT_PREFIX)drivers/misc/Kconfig"
+
+source "$(KCONFIG_EXT_PREFIX)drivers/nothing_performance/Kconfig"
+
+source "$(KCONFIG_EXT_PREFIX)drivers/nothing_stability/Kconfig"
+
+source "$(KCONFIG_EXT_PREFIX)drivers/nothing_thermal/Kconfig"
 
 source "$(KCONFIG_EXT_PREFIX)drivers/mmc/host/Kconfig"
 

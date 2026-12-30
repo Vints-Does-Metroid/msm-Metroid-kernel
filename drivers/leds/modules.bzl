@@ -1,7 +1,9 @@
 load(":drivers/leds/flash/modules.bzl", register_flash = "register_modules")
 load(":drivers/leds/rgb/modules.bzl", register_rgb = "register_modules")
+load(":drivers/leds/matrix-leds/modules.bzl", register_matrix_leds = "register_modules")
 
 def register_modules(registry):
+    register_matrix_leds(registry)
     register_flash(registry)
     register_rgb(registry)
 
