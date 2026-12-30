@@ -13853,7 +13853,7 @@ rtl8125_hw_phy_config_8125b_2(struct net_device *dev)
 
 #ifdef ENABLE_LIB_SUPPORT
         /* disable phy speed down */
-        ClearEthPhyOcpBit(tp, 0xA442, BIT_3 | BIT_2);
+        rtl8125_clear_eth_phy_ocp_bit(tp, 0xA442, BIT_3 | BIT_2);
 #endif /* ENABLE_LIB_SUPPORT */
 
 
