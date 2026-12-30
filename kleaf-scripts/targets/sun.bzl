@@ -14,7 +14,7 @@ def define_sun():
     for variant in la_variants:
         board_kernel_cmdline_extras = []
         board_bootconfig_extras = []
-        kernel_vendor_cmdline_extras = ["bootconfig"]
+        kernel_vendor_cmdline_extras = ["bootconfig", "android_arch_task_struct_size=512"]
 
         if variant == "consolidate":
             board_bootconfig_extras += ["androidboot.serialconsole=1"]
