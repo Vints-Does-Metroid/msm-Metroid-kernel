@@ -57,6 +57,26 @@ module_entry(
     deps = ["qts"],
 )
 
+#define ddk_module() for goodix_ts2
+module_entry(
+    name = "goodix_ts2",
+    config_option = "CONFIG_TOUCHSCREEN_GOODIX_BRL2",
+    srcs = [
+            "goodix_berlin_driver2/goodix_brl_fwupdate.c",
+            "goodix_berlin_driver2/goodix_brl_hw.c",
+            "goodix_berlin_driver2/goodix_brl_i2c.c",
+            "goodix_berlin_driver2/goodix_brl_spi.c",
+            "goodix_berlin_driver2/goodix_cfg_bin.c",
+            "goodix_berlin_driver2/goodix_ts_core.c",
+            "goodix_berlin_driver2/goodix_ts_dump.c",
+            "goodix_berlin_driver2/goodix_ts_gesture.c",
+            "goodix_berlin_driver2/goodix_ts_inspect.c",
+            "goodix_berlin_driver2/goodix_ts_replay.c",
+            "goodix_berlin_driver2/goodix_ts_tools.c",
+            "goodix_berlin_driver2/goodix_ts_utils.c"
+    ],
+    deps = ["qts"],
+)
 #define ddk_module() for nt36xxx
 module_entry(
     name = "nt36xxx-i2c",
@@ -237,4 +257,51 @@ module_entry(
     deps = [
 	    "glink_comm"
     ]
+)
+
+#define ddk_module() for gt9xx-ts
+module_entry(
+    name = "gt9xx-ts",
+    config_option = "CONFIG_TOUCHSCREEN_GT9XX",
+
+    srcs = [
+            "gt9xx/gt9xx.c",
+            "gt9xx/gt9xx_update.c",
+            "gt9xx/goodix_tool.c"
+    ],
+    deps = ["qts"],
+)
+
+#define ddk_module() for ilitek
+module_entry(
+    name = "ilitek",
+    config_option = "CONFIG_TOUCHSCREEN_ILITEK_V3",
+
+    srcs = [
+            "il7807s_touch/ilitek_v3.c",
+            "il7807s_touch/ilitek_v3_i2c.c",
+            "il7807s_touch/ilitek_v3_qcom.c",
+            "il7807s_touch/ilitek_v3_ic.c",
+            "il7807s_touch/ilitek_v3_touch.c",
+            "il7807s_touch/ilitek_v3_mp.c",
+            "il7807s_touch/ilitek_v3_flash.c",
+            "il7807s_touch/ilitek_v3_node.c"
+    ],
+)
+
+#define ddk_module() for hynitron_touch
+module_entry(
+    name = "hynitron_touch",
+    config_option = "CONFIG_TOUCHSCREEN_HYNITRON",
+    srcs = [
+            "hyn_driver_release_qm/hyn_core.c",
+            "hyn_driver_release_qm/hyn_lib/hyn_i2c.c",
+            "hyn_driver_release_qm/hyn_lib/hyn_spi.c",
+            "hyn_driver_release_qm/hyn_lib/hyn_ts_ext.c",
+            "hyn_driver_release_qm/hyn_lib/hyn_fs_node.c",
+            "hyn_driver_release_qm/hyn_lib/hyn_tool.c",
+            "hyn_driver_release_qm/hyn_lib/hyn_gesture.c",
+            "hyn_driver_release_qm/hyn_lib/hyn_prox.c",
+            "hyn_driver_release_qm/hyn_chips/hyn_cst923xx.c"
+    ],
 )

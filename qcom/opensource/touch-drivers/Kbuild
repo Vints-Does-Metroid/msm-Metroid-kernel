@@ -1,6 +1,11 @@
 
 KDIR := $(TOP)/kernel_platform/common
 
+ifeq ($(CONFIG_ARCH_SHIKRA), y)
+	include $(TOUCH_ROOT)/config/gki_shikratouch.conf
+	LINUX_INC += -include $(TOUCH_ROOT)/config/gki_shikratouchconf.h
+endif
+
 ifeq ($(CONFIG_ARCH_VIENNA), y)
 	include $(TOUCH_ROOT)/config/gki_viennatouch.conf
 	LINUX_INC += -include $(TOUCH_ROOT)/config/gki_viennatouchconf.h
@@ -232,6 +237,27 @@ ifeq ($(CONFIG_TOUCHSCREEN_GOODIX_BRL), y)
 	obj-$(CONFIG_MSM_TOUCH) += goodix_ts.o
 endif
 
+ifeq ($(CONFIG_TOUCHSCREEN_GOODIX_BRL2), y)
+	LINUX_INC += -include $(TOUCH_ROOT)/goodix_berlin_driver2/goodix_ts_core.h
+	LINUX_INC += -include $(TOUCH_ROOT)/goodix_berlin_driver2/goodix_ts_replay_type.h
+
+	goodix_ts2-y := \
+		 goodix_berlin_driver2/goodix_brl_fwupdate.o \
+		 goodix_berlin_driver2/goodix_brl_hw.o \
+		 goodix_berlin_driver2/goodix_brl_i2c.o \
+		 goodix_berlin_driver2/goodix_brl_spi.o \
+		 goodix_berlin_driver2/goodix_cfg_bin.o \
+		 goodix_berlin_driver2/goodix_ts_core.o \
+		 goodix_berlin_driver2/goodix_ts_dump.o \
+		 goodix_berlin_driver2/goodix_ts_gesture.o \
+		 goodix_berlin_driver2/goodix_ts_inspect.o \
+		 goodix_berlin_driver2/goodix_ts_replay.o \
+		 goodix_berlin_driver2/goodix_ts_tools.o \
+		 goodix_berlin_driver2/goodix_ts_utils.o
+
+	obj-$(CONFIG_MSM_TOUCH) += goodix_ts2.o
+endif
+
 ifeq ($(CONFIG_TOUCHSCREEN_ST), y)
 	LINUX_INC += -include $(TOUCH_ROOT)/st/fts.h
 	LINUX_INC += -include $(TOUCH_ROOT)/st/fts_fw.h
@@ -312,7 +338,7 @@ ifeq ($(CONFIG_TOUCHSCREEN_SYNAPTICS_TCM2), y)
 	LINUX_INC += -include $(TOUCH_ROOT)/synaptics_tcm2/tcm/synaptics_touchcom_image_parsing.h
 	LINUX_INC += -include $(TOUCH_ROOT)/synaptics_tcm2/tcm/synaptics_touchcom_platform.h
 
-	synaptics_tcm_ts-y := \
+	synaptics_tcm2_ts-y := \
 		 synaptics_tcm2/syna_tcm2.o \
 		 synaptics_tcm2/syna_tcm2_platform_spi.o \
 		 synaptics_tcm2/syna_tcm2_sysfs.o \
@@ -390,6 +416,35 @@ ifneq ($(CONFIG_ARCH_PINEAPPLE), y)
 			obj-$(CONFIG_MSM_TOUCH) += raydium_ts.o
 	endif
 
+	ifeq ($(CONFIG_TOUCHSCREEN_GT9XX), y)
+		LINUX_INC += -include $(TOUCH_ROOT)/gt9xx/gt9xx.h
+
+		gt9xx-ts-y := \
+			./gt9xx/gt9xx.o \
+			./gt9xx/gt9xx_update.o
+			./gt9xx/goodix_tool.o
+
+			obj-$(CONFIG_MSM_TOUCH) += gt9xx-ts.o
+	endif
+
 endif # pineapple
+
+ifeq ($(CONFIG_TOUCHSCREEN_HYNITRON), y)
+	LINUX_INC += -include $(TOUCH_ROOT)/hyn_driver_release_qm/hyn_cfg.h
+	LINUX_INC += -include $(TOUCH_ROOT)/hyn_driver_release_qm/hyn_core.h
+
+	hynitron_touch-y := \
+		hyn_driver_release_qm/hyn_core.o \
+		hyn_driver_release_qm/hyn_lib/hyn_i2c.o \
+		hyn_driver_release_qm/hyn_lib/hyn_spi.o \
+		hyn_driver_release_qm/hyn_lib/hyn_ts_ext.o \
+		hyn_driver_release_qm/hyn_lib/hyn_fs_node.o \
+		hyn_driver_release_qm/hyn_lib/hyn_tool.o \
+		hyn_driver_release_qm/hyn_lib/hyn_gesture.o \
+		hyn_driver_release_qm/hyn_lib/hyn_prox.o \
+		hyn_driver_release_qm/hyn_chips/hyn_cst923xx.o
+
+	obj-$(CONFIG_MSM_TOUCH) += hynitron_touch.o
+endif
 
 CDEFINES += -DBUILD_TIMESTAMP=\"$(shell date -u +'%Y-%m-%dT%H:%M:%SZ')\"
