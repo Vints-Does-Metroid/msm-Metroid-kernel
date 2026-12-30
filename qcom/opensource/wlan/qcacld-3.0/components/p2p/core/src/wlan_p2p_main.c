@@ -1185,10 +1185,10 @@ const uint8_t *p2p_parse_assoc_ie_for_device_info(const uint8_t *assoc_ie,
 
 	rem_len -= P2P_OUI_SIZE;
 
-	while (rem_len) {
+	while (rem_len >= 3) {
 		attr_id = p2p_ie[0];
 		attr_len = LE_READ_2(&p2p_ie[1]);
-		if (attr_len > rem_len)  {
+		if ((3 + attr_len) > rem_len)  {
 			p2p_err("Invalid len %d for elem:%d", attr_len,
 				attr_id);
 			return NULL;
@@ -2335,4 +2335,40 @@ p2p_set_rand_mac_for_p2p_dev(struct wlan_objmgr_psoc *soc,
 			vdev_id, QDF_MAC_ADDR_REF(mac_addr.bytes), status);
 
 	return status;
+}
+
+#define SINGLE_SHOT_NOA 1
+bool p2p_is_p2p_go_noa_in_progress(struct wlan_objmgr_pdev *pdev,
+				   uint8_t vdev_id)
+{
+	struct wlan_objmgr_vdev *vdev;
+	struct p2p_vdev_priv_obj *p2p_vdev_obj;
+	bool noa_in_prog = false;
+	uint8_t index;
+
+	vdev = wlan_objmgr_get_vdev_by_id_from_pdev(pdev, vdev_id,
+						    WLAN_P2P_ID);
+	if (!vdev) {
+		p2p_debug("Invalid vdev");
+		return noa_in_prog;
+	}
+
+	p2p_vdev_obj = wlan_objmgr_vdev_get_comp_private_obj(
+							vdev,
+							WLAN_UMAC_COMP_P2P);
+	if (!p2p_vdev_obj || !p2p_vdev_obj->noa_info) {
+		p2p_debug("null noa info");
+		goto end;
+	}
+
+	for (index = 0; index < p2p_vdev_obj->noa_info->num_desc; index++) {
+		if (p2p_vdev_obj->noa_info->noa_desc[index].type_count ==
+							SINGLE_SHOT_NOA) {
+			noa_in_prog = true;
+			goto end;
+		}
+	}
+end:
+	wlan_objmgr_vdev_release_ref(vdev, WLAN_P2P_ID);
+	return noa_in_prog;
 }
