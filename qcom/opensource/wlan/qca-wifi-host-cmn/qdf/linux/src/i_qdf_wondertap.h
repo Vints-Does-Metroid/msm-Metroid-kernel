@@ -14,7 +14,7 @@
 #ifndef _I_QDF_WONDERTAP_H
 #define _I_QDF_WONDERTAP_H
 
-#include <wonder/wondertap.h>
+#include <wondertap.h>
 
 #define QDF_WONDERTAP_HT_MAX_NSS WONDERTAP_HT_NSS_MAX
 #define QDF_WONDERTAP_VHT_MAX_NSS WONDERTAP_VHT_NSS_MAX
@@ -165,7 +165,10 @@ typedef struct wondertap_ops __qdf_wondertap_ops_t;
  * Wondertap private data structure that holds version info and
  * operations table for vendor specific implementation.
  */
-typedef struct wondertap_priv __qdf_wondertap_priv_t;
+typedef struct {
+	enum wondertap_ver ver;
+	const struct wondertap_ops *wonder_ops;
+} __qdf_wondertap_priv_t;
 
 /**
  * typedef __qdf_wondertap_channel_status_t - Channel status per slot

@@ -1989,13 +1989,62 @@ static const qdf_wondertap_ops_t wlan_drv_wondertap_ops = {
  * version supported and the operations table.
  */
 static const qdf_wondertap_priv_t wlan_drv_wondertap_priv = {
-	.ver = WONDER_VERSION_1_6_5,
+	.ver = WONDER_VERSION_3_6_5,
 	.wonder_ops = &wlan_drv_wondertap_ops,
 };
 
+static struct wondertap_aux_dev *g_wt_aux_dev;
+
+static void wlan_hdd_wondertap_aux_release(struct device *dev)
+{
+	kfree(container_of(dev, struct wondertap_aux_dev, adev.dev));
+}
+
 int wlan_hdd_wondertap_register_ops(struct device *dev)
 {
-	return pld_set_vendor_wonder_priv_data(dev, &wlan_drv_wondertap_priv);
+	struct wondertap_aux_dev *wt_adev;
+	int errno;
+
+	if (g_wt_aux_dev)
+		return 0;
+
+	wt_adev = kzalloc(sizeof(*wt_adev), GFP_KERNEL);
+	if (!wt_adev)
+		return -ENOMEM;
+
+	wt_adev->ver = wlan_drv_wondertap_priv.ver;
+	wt_adev->wonder_ops = wlan_drv_wondertap_priv.wonder_ops;
+	wt_adev->adev.name = "wondertap";
+	wt_adev->adev.dev.parent = dev;
+	wt_adev->adev.dev.release = wlan_hdd_wondertap_aux_release;
+
+	errno = auxiliary_device_init(&wt_adev->adev);
+	if (errno) {
+		kfree(wt_adev);
+		return errno;
+	}
+
+	/* The module name differs per chip, wonder matches on a fixed one */
+	errno = __auxiliary_device_add(&wt_adev->adev, "qcacld");
+	if (errno) {
+		auxiliary_device_uninit(&wt_adev->adev);
+		return errno;
+	}
+
+	g_wt_aux_dev = wt_adev;
+	return 0;
+}
+
+static void wlan_hdd_wondertap_del_aux_dev(void)
+{
+	struct wondertap_aux_dev *wt_adev = g_wt_aux_dev;
+
+	if (!wt_adev)
+		return;
+
+	g_wt_aux_dev = NULL;
+	auxiliary_device_delete(&wt_adev->adev);
+	auxiliary_device_uninit(&wt_adev->adev);
 }
 
 void wlan_hdd_wondertap_unregister_ops(struct device *dev, bool force_cleanup)
@@ -2006,7 +2055,7 @@ void wlan_hdd_wondertap_unregister_ops(struct device *dev, bool force_cleanup)
 	QDF_STATUS status;
 
 	hdd_enter();
-	pld_set_vendor_wonder_priv_data(dev, NULL);
+	wlan_hdd_wondertap_del_aux_dev();
 	hdd_debug("g_wt_ctx_valid %d force %d",
 		  g_wt_ctx ? 1 : 0, force_cleanup);
 
