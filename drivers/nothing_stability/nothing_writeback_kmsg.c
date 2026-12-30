@@ -44,25 +44,6 @@ static struct kprobe kp = {
 };
 unsigned long (*kallsyms_lookup_name_func)(const char *name) = NULL;
 
-int NT_blkdev_fsync(struct file *filp, loff_t start, loff_t end,
-		int datasync)
-{
-	struct inode *bd_inode = filp->f_mapping->host;
-	struct block_device *bdev = I_BDEV(bd_inode);
-	int error;
-
-	error = file_write_and_wait_range(filp, start, end);
-	if (error)
-		return error;
-
-	error = blkdev_issue_flush(bdev);
-	if (error == -EOPNOTSUPP)
-		error = 0;
-
-	return error;
-}
-const struct file_operations f_op = {.fsync = NT_blkdev_fsync};
-
 int __verify_target_partition_layout(void){
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0))
@@ -77,28 +58,10 @@ int __verify_target_partition_layout(void){
 	return 0;
 }
 
-void __open_target_partition(struct block_device *bdev, struct file *target_partition_file) {
-	target_partition_file->f_mapping = bdev->bd_inode->i_mapping;
-	target_partition_file->f_flags = O_DSYNC | __O_SYNC | O_NOATIME;
-	target_partition_file->f_inode = bdev->bd_inode;
-	target_partition_file->f_lock = bdev->bd_inode->i_lock;
-}
-
 int __read_buf_from_target_partition(struct file *target_partition_file, void *head, int len, int pos) {
-	struct kiocb kiocb;
-	struct iov_iter iter;
-	struct kvec iov;
-	int read_size = 0;
+	loff_t offset = pos;
 
-	init_sync_kiocb(&kiocb, target_partition_file);
-	kiocb.ki_pos = pos;
-	iov.iov_base = head;
-	iov.iov_len = len;
-	iov_iter_kvec(&iter, READ, &iov, 1, len);
-
-	read_size = generic_file_read_iter(&kiocb, &iter);
-
-	if (read_size <= 0) {
+	if (kernel_read(target_partition_file, head, len, &offset) <= 0) {
 		NT_rkl_err_print("Read buf failed, call by %pS\n", __builtin_return_address(0));
 		return 1;
 	}
@@ -106,31 +69,12 @@ int __read_buf_from_target_partition(struct file *target_partition_file, void *h
 }
 
 int __write_buf_to_target_partition(struct file *target_partition_file, void *head, int len, int pos) {
-	struct kiocb kiocb;
-	struct iov_iter iter;
-	struct kvec iov;
-	int ret = 0;
+	loff_t offset = pos;
 
-	if (in_interrupt() || irqs_disabled())
-		return -EBUSY;
-	init_sync_kiocb(&kiocb, target_partition_file);
-	kiocb.ki_pos = pos;
-	iov.iov_base = head;
-	iov.iov_len = len;
-	iov_iter_kvec(&iter, WRITE, &iov, 1, len);
-
-	ret = generic_write_checks(&kiocb, &iter);
-	if (ret > 0) {
-		ret = generic_perform_write(&kiocb, &iter);
-	}
-	if (ret > 0) {
-		target_partition_file->f_op = &f_op;
-		kiocb.ki_pos += ret;
-		ret = generic_write_sync(&kiocb, ret);
-		if (ret < 0) {
-			NT_rkl_err_print("Write buf failed, call by %pS\n", __builtin_return_address(0));
-			return 1;
-		}
+	if (kernel_write(target_partition_file, head, len, &offset) != len ||
+	    vfs_fsync_range(target_partition_file, pos, pos + len - 1, 0)) {
+		NT_rkl_err_print("Write buf failed, call by %pS\n", __builtin_return_address(0));
+		return 1;
 	}
 	return 0;
 }
@@ -159,65 +103,62 @@ static int get_devt_from_partlabel(const char *label, dev_t *devt)
 		*devt = dev->devt;
 		put_device(dev);
 		NT_rkl_err_print("%s: found %s partlabel\n", __func__, label);
-	} else
+	} else {
 		NT_rkl_err_print("%s: block_class_ptr is null, please check\n", __func__);
+		return -ENODEV;
+	}
 
 	NT_rkl_err_print("%s: end to find label: %s\n", __func__, label);
 	return 0;
 }
 
-struct block_device *get_target_partition_block_device(const char* partition_label)
+static struct file *open_target_partition(const char *partition_label)
 {
-	struct block_device *bdev = NULL;
 	int retry_wait_for_device = RETRY_COUNT_FOR_GET_DEV_T;
+	struct file *file;
 	dev_t devt;
 
 	NT_rkl_err_print("%s: start to find %s\n", __func__, partition_label);
-	while (retry_wait_for_device > 0){
-		if (strncmp(partition_label, "PARTLABEL=", 10) == 0) {
-			get_devt_from_partlabel(partition_label + 10, &devt);
-			bdev = blkdev_get_by_dev(devt, FMODE_READ | FMODE_WRITE, NULL, NULL);
-			if (!IS_ERR(bdev)) {
-				NT_rkl_err_print("Get partition: %s\n", (char *)bdev->bd_meta_info->volname);
-				return bdev;
-			} else {
-				NT_rkl_err_print("Get partition failed, retry count %d\n",
-					retry_wait_for_device);
-				msleep_interruptible(PER_LOOP_MS);
-			}
-			--retry_wait_for_device;
+	if (strncmp(partition_label, "PARTLABEL=", 10))
+		return NULL;
+
+	while (retry_wait_for_device > 0) {
+		if (!get_devt_from_partlabel(partition_label + 10, &devt)) {
+			file = bdev_file_open_by_dev(devt, BLK_OPEN_READ | BLK_OPEN_WRITE, NULL, NULL);
+			if (!IS_ERR(file))
+				return file;
 		}
+		NT_rkl_err_print("Get partition failed, retry count %d\n", retry_wait_for_device);
+		msleep_interruptible(PER_LOOP_MS);
+		--retry_wait_for_device;
 	}
 	return NULL;
 }
 
 static int bootloader_count_init(void) {
-	struct block_device *bdev = NULL;
-	struct file target_partition_file;
+	struct file *target_partition_file;
 
-	bdev = get_target_partition_block_device(NT_UEFI_PARTITION_LABEL);
-	if(!bdev) {
+	target_partition_file = open_target_partition(NT_UEFI_PARTITION_LABEL);
+	if(!target_partition_file) {
 		NT_rkl_err_print("%s: Get target partition block device failed!\n", __func__);
 		return 1;
 	}
 
-	memset(&target_partition_file, 0, sizeof(struct file));
-
-	__open_target_partition(bdev, &target_partition_file);
-
 #if IS_ENABLED(CONFIG_ARCH_QCOM)
-	if(__read_buf_from_target_partition(&target_partition_file, &nt_uefi_header,
+	if(__read_buf_from_target_partition(target_partition_file, &nt_uefi_header,
 		sizeof(NT_reserve_log_header), NT_RESERVE_N_HEADER_OFFSET)) {
 		nt_uefi_header.bootloader_count = 0;
 #else
-	if(__read_buf_from_target_partition(&target_partition_file, &nt_lk_header,
+	if(__read_buf_from_target_partition(target_partition_file, &nt_lk_header,
 		sizeof(lk_log_emmc_header), NT_RESERVE_N_HEADER_OFFSET)) {
 		nt_lk_header.reserve_flag[LOG_INDEX] = 0;
 #endif
 		NT_rkl_err_print("%s: Error getting header from nt_uefi\n", __func__);
+		fput(target_partition_file);
 		return 1;
 	}
 
+	fput(target_partition_file);
 	return 0;
 }
 
@@ -546,8 +487,7 @@ static int nt_lookup_kprobe_init(void)
 
 static int NT_reserve_kernel_log_main(void *arg)
 {
-	struct block_device *bdev = NULL;
-	struct file target_partition_file;
+	struct file *target_partition_file;
 
 	nt_lookup_kprobe_init();
 
@@ -564,25 +504,23 @@ static int NT_reserve_kernel_log_main(void *arg)
 	}
 
 
-	bdev = get_target_partition_block_device(NT_KMSG_PARTITION_LABEL);
-	if(!bdev) {
+	target_partition_file = open_target_partition(NT_KMSG_PARTITION_LABEL);
+	if(!target_partition_file) {
 		NT_rkl_err_print("%s: Get target partition block device failed!\n", __func__);
 		return 1;
 	}
 
-	memset(&target_partition_file, 0, sizeof(struct file));
-
-	__open_target_partition(bdev, &target_partition_file);
-
-	if(init_reserve_kernel_log_header(&target_partition_file)){
+	if(init_reserve_kernel_log_header(target_partition_file)){
 		NT_rkl_err_print("Init header failed!\n");
+		fput(target_partition_file);
 		return 1;
 	}
 
 	if (nt_reserve_log_procfs_create())
 		NT_rkl_err_print("Failed to create reserve log procfs!\n");
 
-	write_back_kernel_boot_log(&target_partition_file);
+	write_back_kernel_boot_log(target_partition_file);
+	fput(target_partition_file);
 
 	remove_NT_device();
 

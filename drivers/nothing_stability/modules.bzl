@@ -123,3 +123,14 @@ def register_modules(registry):
             "drivers/nothing_stability/include/nothing_kprobe.h",
         ],
     )
+
+    registry.register(
+        name = "drivers/nothing_stability/nothing_writeback_kmsg",
+        out = "nothing_writeback_kmsg.ko",
+        config = "CONFIG_NOTHING_WRITRBACK_KMSG",
+        srcs = [
+            # do not sort
+            "drivers/nothing_stability/nothing_writeback_kmsg.c",
+            "drivers/nothing_stability/include/nothing_writeback_kmsg.h",
+        ],
+    )

@@ -10,3 +10,4 @@ obj-$(CONFIG_NOTHING_ERROR_REPORT)      += nothing_error_report.o
 obj-$(CONFIG_NOTHING_TASK_MEMINFO)      += nothing_task_io.o
 obj-$(CONFIG_NOTHING_RDUMP)             += nothing_rdump.o
 obj-$(CONFIG_NOTHING_KPROBE)            += nothing_kprobe.o
+obj-$(CONFIG_NOTHING_WRITRBACK_KMSG)    += nothing_writeback_kmsg.o

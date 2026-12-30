@@ -54,6 +54,15 @@ config NOTHING_RDUMP
 	help
 		This driver mapping ramdump lba address to imem.
 
+config NOTHING_WRITRBACK_KMSG
+	tristate "Nothing kernel writeback driver"
+	default n
+	help
+		The driver logs power-on to system_stage kmsg log.
+		So it doesn't log any customer info.
+		When the device is stuck. It can help us debug.
+		Check the /sys/devices/virtual/NT/NT_reserve_kernel_log/boot_stage_systemserver is exist.
+
 config NOTHING_KPROBE
 	tristate "Nothing Kprobe"
 	default n
