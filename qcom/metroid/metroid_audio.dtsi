@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/* Nothing Phone (3): audio */
+
+#include "../audio/tuna-audio.dtsi"
+#include "../audio/tuna-audio-qrd.dtsi"

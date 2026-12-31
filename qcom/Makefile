@@ -64,7 +64,7 @@ ifeq ($(CONFIG_NOTHING_IS_METROID), y)
 
 TUNA_BASE_DTB += tuna.dtb
 TUNA_BOARDS += \
-		tuna-qrd-overlay.dtbo
+		metroid.dtbo
 
 sun-dtb-$(CONFIG_ARCH_TUNA) += $(call add-overlays, $(TUNA_BOARDS), $(TUNA_BASE_DTB))
 sun-overlays-dtb-$(CONFIG_ARCH_TUNA) += $(TUNA_BOARDS) $(TUNA_BASE_DTB)

@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/* Nothing Phone (3): NFC and secure element */
+
+#include "../nfc/st/tuna-nfc-common.dtsi"
+#include "../eSE/tuna-ese-common.dtsi"

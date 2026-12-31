@@ -175,7 +175,7 @@ _platform_map = {
             {"name": "tuna-mtp-nfc-overlay.dtbo"},
             {"name": "tuna-mtp-overlay.dtbo"},
             {"name": "tuna-mtp-qmp1000-overlay.dtbo"},
-            {"name": "tuna-qrd-overlay.dtbo"},
+            {"name": "metroid.dtbo"},
             {"name": "tuna-rcm-kiwi-overlay.dtbo"},
             {"name": "tuna-rcm-overlay.dtbo"},
         ],

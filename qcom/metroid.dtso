@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Nothing Phone (3), all board hardware in one overlay for tuna.dtb.
+ * The ids are the stock ones, the bootloader picks the overlay by them.
+ */
+
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/arm/msm/qti-smmu-proxy-dt-ids.h>
+#include <dt-bindings/clock/qcom,aop-qmp.h>
+#include <dt-bindings/clock/qcom,cambistmclkcc-sun.h>
+#include <dt-bindings/clock/qcom,camcc-sun.h>
+#include <dt-bindings/clock/qcom,dispcc-tuna.h>
+#include <dt-bindings/clock/qcom,evacc-tuna.h>
+#include <dt-bindings/clock/qcom,gcc-tuna.h>
+#include <dt-bindings/clock/qcom,gpucc-tuna.h>
+#include <dt-bindings/clock/qcom,rpmh.h>
+#include <dt-bindings/clock/qcom,videocc-tuna.h>
+#include <dt-bindings/interconnect/qcom,tuna.h>
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/regulator/qcom,rpmh-regulator-levels.h>
+#include <dt-bindings/soc/qcom,ipcc.h>
+
+#include "metroid/metroid_board.dtsi"
+#include "metroid/metroid_audio.dtsi"
+#include "metroid/metroid_camera.dtsi"
+#include "metroid/metroid_display.dtsi"
+#include "metroid/metroid_gpu.dtsi"
+#include "metroid/metroid_media.dtsi"
+#include "metroid/metroid_connectivity.dtsi"
+#include "metroid/metroid_nfc.dtsi"
+
+/ {
+	model = "Qualcomm Technologies, Inc. Tuna QRD";
+	compatible = "qcom,tuna-qrd", "qcom,tuna", "qcom,tunap-qrd", "qcom,tunap",
+			"qcom,qrd";
+	qcom,msm-id = <681 0x10000>, <655 0x10000>, <694 0x10000>;
+	qcom,board-id = <11 0>;
+};

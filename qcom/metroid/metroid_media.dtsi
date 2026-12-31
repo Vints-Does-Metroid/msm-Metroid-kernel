@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/* Nothing Phone (3): video, vision and DSP */
+
+#include "../dsp/tuna/tuna-dsp.dtsi"
+#include "../eva/tuna-eva.dtsi"
+#include "../mmrm/tuna/tuna-mmrm.dtsi"
+#include "../synx/synx/tuna-synx.dtsi"
+#include "../video/tuna-vidc.dtsi"

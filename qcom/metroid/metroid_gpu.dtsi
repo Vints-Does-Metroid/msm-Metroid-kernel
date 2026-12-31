@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/* Nothing Phone (3): graphics */
+
+#include "../graphics/gpu/tuna-gpu.dtsi"
+#include "../graphics/gpu/tuna-gpu-pwrlevels.dtsi"
